@@ -55,7 +55,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 - [x] Vhost Apache `proxymanager` (`deploy/apache/proxymanager.conf`): só `public/` exposta, só `index.php` executa PHP, dotfiles bloqueados, CSP/nosniff/DENY; `/squidreport` continua funcionando
 - [x] Esqueleto da aplicação reaproveitando a base do captive-portal (roteador, `View`, `Config`, `Session`, `admin.css`, ícones), SQLite com migrations, `/health` (banco + Squid)
 - [x] Processo de deploy (`bin/deploy.sh`): fast-forward, lint, testes, migrations como `proxymanager`, reload, `/health`. Desenvolvimento em `/root/proxymanager-dev`, produção em `/var/www/proxymanager`
-- [ ] Repositório no GitHub (`delanora/proxymanager`): cadastrar a deploy key da VM (com escrita), fazer o primeiro push e apontar a produção para o GitHub
+- [x] Repositório no GitHub (`delanora/proxymanager`): chave da VM cadastrada, primeiro push e produção puxando do GitHub (14/12/2026)
 - [ ] IP da VM vem por DHCP: confirmar reserva no roteador do cliente, senão o endereço do proxy configurado nas máquinas pode mudar **[confirmar]**
 
 ## Fase 1: base do painel
