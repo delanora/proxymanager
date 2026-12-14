@@ -102,7 +102,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
   - [x] extrai data, IP, resultado (`TCP_DENIED`, `TCP_TUNNEL`...), status, bytes, método, domínio, duração e URL (truncada)
 - [x] Tabelas `acessos` (detalhe) e `acessos_hora` (resumo por hora, máquina, domínio e resultado), com índices por data, IP e domínio
 - [x] Primeira importação: 1.291 linhas em 0,09 s (14/12/2026)
-- [x] Retenção configurável: detalhe por 90 dias (mesmo prazo do logrotate), resumo por 400 dias **[confirmar]** prazo de guarda exigido pelo cliente
+- [x] Retenção configurável: detalhe por 90 dias (mesmo prazo do logrotate), resumo por 400 dias. Prazo de 90 dias confirmado pelo responsável (14/12/2026)
 - [x] Tela de logs: período (hoje, ontem, 7 e 30 dias, personalizado), máquina, domínio e resultado; resumo, domínios, máquinas e detalhe paginado; exportar CSV (abre certo no Excel)
 - [x] **Filtro por computador** (pedido do usuário): no Início, seletor "Ver acessos" e tabela das máquinas do dia; nos logs, a máquina filtrada mostra os domínios que tentou acessar, liberados e negados, com atalho **Liberar** para os negados
 - [x] "Ao vivo": últimas requisições a cada 5 s, direto do arquivo, com filtro por máquina e "só negados" (pausa com a aba em segundo plano)
