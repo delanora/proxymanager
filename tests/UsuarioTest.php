@@ -60,3 +60,12 @@ $t->test('rate limiter: barra acima do limite', function (T $t): void {
     $t->true(!$rl->hit('k', 2, 60));
     $t->true($rl->hit('outra', 2, 60));
 });
+
+$t->test("usuário: mínimo de 8 caracteres", function (T $t): void {
+    UsuarioRepository::assertSenha("Abc12345", "fulano@exemplo.com");
+    try {
+        UsuarioRepository::assertSenha("Abc1234", "fulano@exemplo.com");
+        $t->true(false, "aceitou senha de 7 caracteres");
+    } catch (InvalidArgumentException) {
+    }
+});

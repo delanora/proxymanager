@@ -13,7 +13,7 @@ final class UsuarioRepository
 {
     public const MAX_FALHAS = 5;
     public const BLOQUEIO_MINUTOS = 15;
-    public const SENHA_MIN = 12;
+    public const SENHA_MIN = 8;
     public const PERFIS = ['admin', 'leitura'];
 
     public function __construct(private readonly PDO $pdo)
