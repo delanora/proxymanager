@@ -60,12 +60,18 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 ## Fase 1: base do painel
 
-- [ ] Esqueleto copiado do captive-portal: roteador, `View`, `Config`, `Env`, `helpers.php` (`icone()`, `e()`), CSRF
-- [ ] Layout com barra lateral: Início, Sites liberados, Redes autorizadas, Negados, Logs, Histórico, Configurações
-- [ ] `admin.css`/`admin.js` do captive com os mesmos tokens e alternador Claro/Escuro/Sistema
-- [ ] Login próprio (senha com `password_hash`), sessão com cookie `HttpOnly`/`SameSite=Strict`, limite de tentativas
-- [ ] Apache: só `public/` exposto, cabeçalhos de segurança (CSP, nosniff, DENY), `Require ip 172.16.128.0/17`
-- [ ] Endpoint `/health` (banco acessível, Squid rodando, última importação de log recente)
+- [x] Esqueleto copiado do captive-portal: roteador, `View`, `Config`, `Env`, `helpers.php` (`icone()`, `e()`), CSRF
+- [x] Layout com barra lateral; os itens (Sites liberados, Redes autorizadas, Negados, Logs, Histórico, Configurações) entram no menu à medida que cada fase é entregue
+- [x] `admin.css`/`admin.js` do captive com os mesmos tokens e alternador Claro/Escuro/Sistema (cookie `pm_tema`)
+- [x] Login próprio (Argon2id, senha mínima de 8 caracteres), sessão `pm_sess` `HttpOnly`/`SameSite=Strict`, expiração por inatividade (30 min) e absoluta (8 h), 20 tentativas por IP a cada 15 min, bloqueio de 15 min após 5 senhas erradas, mesma resposta para e-mail inexistente
+- [x] Troca de senha (`/conta/senha`), obrigatória no primeiro acesso
+- [x] Usuários pelo console (`usuario:criar`, `usuario:listar`, `usuario:redefinir-senha`, `usuario:desbloquear`, `usuario:ativar`/`desativar`), com senha provisória gerada e exibida uma única vez; perfis `admin` e `leitura` já previstos no banco
+- [x] Auditoria (`auditoria`): logins, falhas, bloqueios, troca de senha e ações do console
+- [x] Início provisório: estado do Squid, total de sites liberados, último acesso registrado, % de negadas nas últimas 200 requisições, últimos 25 acessos e atalho para o SquidAnalyzer
+- [x] Primeiro usuário criado pelo responsável (14/12/2026), para a senha provisória não passar por terceiros
+- [x] HTTPS no painel: dispensado (decisão de 14/12/2026); o acesso é só pela VPN
+- [x] Apache: só `public/` exposto, cabeçalhos de segurança (CSP, nosniff, DENY), `Require ip 172.16.128.0/17` (feito na Fase 0); a aplicação confere a rede de novo
+- [x] Endpoint `/health` (banco acessível, Squid rodando); "última importação recente" entra junto com o importador (Fase 3)
 
 ## Fase 2: gerenciamento da lista de liberados
 
