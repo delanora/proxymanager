@@ -20,6 +20,26 @@ Acompanhamento em [roadmap.md](roadmap.md). Padrão visual em [docs/design.md](d
 | `/var/log/proxymanager` | erros do PHP |
 | `/etc/squid` | configuração do Squid, versionada com git local |
 
+## Aplicador (root)
+
+O painel não tem privilégios. Para mudar o Squid ele grava um pedido em `/var/lib/proxymanager/aplicar/`;
+o `proxymanager-aplicar.path` (systemd) dispara `/usr/local/sbin/proxymanager-aplicar`, que valida, testa com
+`squid -k parse`, troca o arquivo, recarrega, volta a versão anterior se algo falhar e devolve o resultado em
+`/var/lib/proxymanager-resultados/`. Esses arquivos **não** são instalados pelo deploy:
+
+```bash
+install -m 755 deploy/sbin/proxymanager-aplicar /usr/local/sbin/
+install -m 644 deploy/systemd/proxymanager-aplicar.* /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now proxymanager-aplicar.path
+```
+
+Logs do aplicador: `journalctl -t proxymanager-aplicar`.
+
+## Emergência (sem o painel)
+
+Edite `/etc/squid/liberados.txt`, rode `squid -k parse` e `squid -k reconfigure`. Depois, no painel, a tela de
+aplicar mostra a entrada como "feita fora do painel": inclua-a no painel para não ser removida na próxima aplicação.
+
 ## Deploy
 
 ```bash

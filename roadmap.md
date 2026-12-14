@@ -69,22 +69,24 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 ## Fase 2: gerenciamento da lista de liberados
 
-- [ ] Migration: tabelas `grupos`, `dominios` (domínio, grupo, observação, ativo, criado_por, criado_em), `alteracoes`
-- [ ] Importar o `liberados.txt` atual, transformando os comentários (`# Governo`, `# Bancos e cooperativas`...) em grupos
-- [ ] Tela de sites: lista por grupo, busca, incluir, editar, desativar (sem apagar), observação por domínio
-- [ ] Validação antes de salvar:
-  - [ ] formato de domínio (minúsculas, sem `http://`, sem caminho, IDN convertido)
-  - [ ] duplicado e sobreposição (`www.google.com` x `.google.com`) com aviso claro de qual regra já cobre
-  - [ ] alerta para domínios amplos demais (`.com.br`, `.com`, `.net`)
-- [ ] Utilitário `proxy-aplicar` (root, via sudo só para ele):
-  - [ ] gera o arquivo candidato a partir do banco
-  - [ ] valida com `squid -k parse` usando o candidato
-  - [ ] troca atômica do arquivo, `squid -k reconfigure`, confere se o Squid continuou ativo
-  - [ ] se falhar, restaura o arquivo anterior e devolve o erro para a tela
-  - [ ] commit no git de `/etc/squid` com o autor da mudança
-- [ ] Mudanças ficam "pendentes" até clicar em **Aplicar**, mostrando o que entra e o que sai (diff)
-- [ ] Histórico: quem alterou, quando, o quê; botão para voltar a uma versão anterior
-- [ ] Tela de redes autorizadas (`filtrados.txt`) com a mesma validação (CIDR válido) e o mesmo fluxo de aplicar
+- [x] Migration `003_listas`: `grupos`, `dominios` (regra, grupo, observação, ativo, quem/quando), `redes`, `alteracoes` (cada edição) e `aplicacoes` (cada envio ao Squid, com o conteúdo exato)
+- [x] Importar o `liberados.txt` e o `filtrados.txt` atuais (`listas:importar`): 57 domínios em 8 grupos e 1 rede, sem conflitos (14/12/2026)
+- [x] Tela de sites: lista por grupo, busca, incluir, editar, desativar/reativar (sem apagar), observação, abrangência (com subdomínios / só o endereço)
+- [x] Validação antes de salvar:
+  - [x] formato (aceita URL colada, `*.dominio`, porta, maiúsculas, acentos via IDN; tira o `www` quando os subdomínios estão incluídos)
+  - [x] sobreposição: regra já coberta é recusada informando qual cobre; regra mais ampla desativa sozinha as mais específicas. Evita o caso `a.com` + `.a.com`, que derruba o Squid (FATAL)
+  - [x] domínios amplos demais recusados (`.com`, `.com.br`, `.net.br`...); TLDs de marca como `.bradesco` aceitos
+- [x] Aplicador root sem sudo (`/usr/local/sbin/proxymanager-aplicar`, disparado por `proxymanager-aplicar.path`): o painel só grava um pedido na fila
+  - [x] revalida cada linha (não confia no painel) e recusa lista vazia
+  - [x] testa com `squid -k parse` numa cópia do `squid.conf` apontando para o candidato; qualquer WARNING/ERROR/FATAL recusa
+  - [x] troca atômica, `squid -k reconfigure`, confere se o Squid continua ativo
+  - [x] se falhar, restaura o arquivo anterior e recarrega
+  - [x] commit no git de `/etc/squid` com o autor e o motivo
+- [x] Mudanças ficam pendentes até **Revisar e aplicar**, com a lista do que entra e do que sai e aviso de entradas feitas à mão fora do painel
+- [x] Histórico: aplicações (quem, quando, motivo, entram/saem, versão no git) e edições; **restaurar** uma versão carrega a lista no painel para revisar e aplicar
+- [x] Tela de redes autorizadas (`filtrados.txt`): CIDR validado (início de rede, máscara mínima /16), cobertura entre redes, não permite desativar a última rede
+- [x] Teste real: lista regravada no formato do painel com as mesmas 57 entradas (aplicação #1, commit `f4a0dea`), Squid ativo e cliente navegando
+- [ ] Perfil `leitura` já bloqueia as edições; cadastro de usuários pelo painel fica para a Fase 5
 
 ## Fase 3: logs
 
