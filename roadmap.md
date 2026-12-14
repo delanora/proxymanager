@@ -111,18 +111,21 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 ## Fase 4: início e tela de negados
 
-- [ ] Início com indicadores do dia: requisições, % negadas, máquinas ativas, tráfego; estado do Squid
-- [ ] Gráfico de requisições por hora (liberadas x negadas) e top domínios/máquinas
-- [ ] **Tela de negados**: domínios bloqueados agrupados, com contagem, máquinas e último acesso
-  - [ ] botão **Liberar** que já abre o cadastro com o domínio preenchido e sugere a forma com ponto (`.dominio.com.br`)
-  - [ ] botão **Ignorar** para ruído conhecido (telemetria do Windows, Xbox, MSN), que some da lista mas continua no log
-- [ ] Alerta (e-mail ou Zabbix) se o Squid parar ou o importador ficar mais de 10 min sem rodar **[confirmar]** canal preferido
+- [x] Início com indicadores do dia: Squid, requisições e tráfego, bloqueios que importam (sem o ruído), máquinas, sites liberados
+- [x] Gráfico de requisições por hora em barras empilhadas (liberadas, negadas, ruído ignorado), SVG gerado no servidor, com legenda, dica por barra e tabela alternativa; cores validadas para daltonismo nos temas claro e escuro
+- [x] "Mais bloqueados hoje" (com Liberar/Ignorar) e "Mais acessados hoje" no início
+- [x] **Tela de negados**: tentativas agrupadas por domínio-base (ex.: `arc.msn.com` e `assets.msn.com` em `msn.com`), com tentativas, endereços, máquinas e último acesso; abas Bloqueados, Ruído ignorado, Já liberados e Todos; filtro por período e máquina
+  - [x] botão **Liberar** abre o cadastro com o domínio-base e os subdomínios marcados; **Liberar só este** abre com o endereço exato
+  - [x] botão **Ignorar** marca ruído (domínio-base com subdomínios ou só o endereço): some dos negados e dos indicadores, continua bloqueado e no log; regras em `/negados/ignorados`, reversíveis
+  - [x] endereços liberados depois das tentativas aparecem como "Liberado depois"; acesso direto por IP não oferece Liberar/Ignorar
+- [x] Primeira liberação real pelo painel feita pelo responsável: `.bing.com`, aplicação #2 (14/12/2026)
+- [ ] Alerta se o Squid parar, se a importação ficar mais de 10 min sem rodar ou se uma aplicação for recusada: **adiado** pelo responsável (14/12/2026); canal a definir (Zabbix ou e-mail). O `/health` já expõe esses estados para um monitor externo
 
 ## Fase 5: acabamento
 
 - [ ] Decidir sobre o SquidAnalyzer: manter como relatório complementar ou desativar se o painel cobrir o uso
 - [ ] Perfis: `admin` (altera e aplica) e `leitura` (só logs); avaliar acesso do próprio cliente **[confirmar]**
-- [x] Testes automatizados: validação de domínios, parser do log, geração do arquivo, importador e consultas (29 testes, rodam em todo deploy)
+- [x] Testes automatizados: validação de domínios, parser do log, geração do arquivo, importador e consultas (34 testes, rodam em todo deploy)
 - [ ] Documentação em `docs/` (operação, restauração, como incluir um site pela linha de comando em emergência)
 - [ ] Teste de restauração do backup da VM
 
