@@ -16,12 +16,12 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 | Relatórios | SquidAnalyzer (cron de hora em hora) em `http://<vpn>/squidreport`, Apache com Basic Auth e restrito a `172.16.128.0/17` |
 | Web | Apache 2 na porta 80 em **todas as interfaces**; a página padrão do Debian aparece para a rede do cliente |
 | Firewall | **Nenhum** (nftables vazio). SSH na porta 4502 aberto também para a rede do cliente |
-| Linguagens | Python 3.13 instalado; sem PHP |
+| Linguagens | Python 3.13 instalado; sem PHP (PHP 8.4 instalado na Fase 0) |
 | Volume de log | ~850 linhas em 1h30 com 1 cliente ativo (192.168.5.142); 27% das requisições negadas |
 
 ### Pontos de atenção encontrados
 
-1. **Sem firewall**: SSH e Apache aceitam conexões da rede do cliente. O painel não pode nascer assim.
+1. **Sem firewall** (resolvido na Fase 0).
 2. **Memória**: o Squid reserva 256 MB de `cache_mem` mesmo com `cache deny all`. Numa VM de 1 GB sem swap, isso é memória desperdiçada que o painel vai precisar.
 3. **Sobreposição de domínios**: o Squid reclama (e descarta) quando um domínio já está coberto por outro (ex.: `www.google.com` e `.google.com`). O painel precisa validar antes de gravar, senão um erro de digitação derruba o `reconfigure`.
 4. **Parte das negações é ruído do Windows** (`arc.msn.com`, `da.xboxservices.com`, `cdn.onenote.net`). Sem um jeito de ocultar esse ruído, a tela de negados perde utilidade.
@@ -30,28 +30,33 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 | Tema | Proposta | Motivo |
 |---|---|---|
+| Repositório | GitHub `delanora/proxymanager` (por enquanto) | Decisão do usuário em 14/12/2026 |
 | Linguagem | **PHP 8.4 puro, sem framework**, mesma estrutura do captive-portal (`public/index.php` como único PHP, `src/`, `templates/`, `bin/`) | Mesmo padrão já mantido pela equipe; o PHP 8.4 é o nativo do Debian 13 (sem repositório sury) |
 | Servidor web | **Manter o Apache** com PHP-FPM | Já está instalado e serve o SquidAnalyzer; trocar por nginx não traz ganho aqui |
 | Banco | **SQLite** local (`/var/lib/proxy-painel/painel.db`) | Volume pequeno, uma VM só, sem serviço extra consumindo RAM |
 | Fonte da verdade da lista | **O banco**; `liberados.txt` passa a ser gerado | Permite guardar grupo, observação, quem incluiu e quando, além do histórico |
 | Aplicar mudanças | Utilitário root único (`/usr/local/sbin/proxy-aplicar`) chamado via `sudo` restrito | O PHP nunca roda como root nem escreve em `/etc/squid` |
 | Acesso ao painel | Só pela VPN (`172.16.128.0/17`), login próprio do painel | Mesmo critério já usado no `/squidreport` |
-| Visual | `docs/design.md` do captive-portal: tokens de cor, Inter, barra lateral de 240px, temas Claro/Escuro/Sistema (cookie), ícones `icone()` | Pedido do usuário; reaproveitar `admin.css`, `admin.js` e `helpers.php` |
+| Visual | `docs/design.md` do captive-portal: tokens de cor, Inter, barra lateral de 240px, temas Claro/Escuro/Sistema (cookie `pm_tema`), ícones `icone()` | Pedido do usuário; reaproveitar `admin.css`, `admin.js` e `helpers.php` |
 | Logs | Importador incremental para o SQLite (timer a cada 1 min), sem alterar o formato do log | Manter o formato `squid` não quebra o SquidAnalyzer |
 | SquidAnalyzer | Manter durante as fases 1 a 4; decidir na fase 5 | Evita ficar sem relatório enquanto o painel amadurece |
 
 ## Fase 0: preparação e segurança da VM
 
-- [ ] Snapshot/backup da VM antes de começar **[confirmar]** como é feito o backup dessa VM (vzdump?)
-- [ ] Versionar `/etc/squid` (git local) antes de qualquer alteração
-- [ ] Ajustar fuso para `America/Sao_Paulo` **[confirmar]** fuso atual
-- [ ] Firewall nftables persistente: SSH (4502) e HTTP (80) só da VPN `172.16.128.0/17`; 3128 só da rede `192.168.5.0/24`
-- [ ] Remover a página padrão do Debian (`/var/www/html`) e definir `ServerName`
-- [ ] Squid: `cache_mem 8 MB` (ou similar) para liberar memória, validar com `squid -k parse`
-- [ ] Criar 512 MB de swap (arquivo) como margem de segurança
-- [ ] Instalar PHP 8.4 FPM (`php8.4-fpm php8.4-sqlite3 php8.4-mbstring php8.4-intl`) e Composer (só autoload)
-- [ ] Pool PHP-FPM dedicado (usuário `proxypainel` sem shell, `open_basedir`, funções de shell desativadas)
-- [ ] Repositório no Gitea (`felipe/proxy-painel`) e processo de deploy igual ao do captive (`bin/deploy.sh`: fast-forward, lint, testes, migrations, reload, `/health`)
+- [x] Snapshot da VM antes de começar (14/12/2026)
+- [x] Versionar `/etc/squid` com git local (autor "Suporte Embracore")
+- [x] Fuso: já estava em `America/Sao_Paulo`, NTP sincronizado (ntp.br); PHP com `date.timezone` igual
+- [x] Firewall nftables persistente (`deploy/nftables.conf`): painel (80) só pela VPN `172.16.128.0/17`; SSH (4502) pela VPN **e pela rede do cliente** (decisão de 14/12/2026); 3128 só da rede `192.168.5.0/24`; respostas DHCP liberadas. Aplicado com retorno automático e testado
+- [x] Página padrão do Debian desativada (site `000-default` desligado), `ServerName`, `ServerTokens Prod`, `ServerSignature Off`. Backup em `/root/backup-pre-painel/`
+- [x] Squid: `cache_mem 8 MB` (validado com `squid -k parse`; o restart causou ~2 s de interrupção)
+- [x] Swap de 512 MB (`/swapfile`, `vm.swappiness=10`)
+- [x] PHP 8.4.28 FPM do Debian (`sqlite3`, `mbstring`, `intl`, `opcache`) e Composer 2.8 (só autoload)
+- [x] Pool PHP-FPM dedicado `proxymanager` (usuário sem shell, `open_basedir`, funções de shell desativadas, grupo `proxy` para ler o log); pool `www` desativado
+- [x] Vhost Apache `proxymanager` (`deploy/apache/proxymanager.conf`): só `public/` exposta, só `index.php` executa PHP, dotfiles bloqueados, CSP/nosniff/DENY; `/squidreport` continua funcionando
+- [x] Esqueleto da aplicação reaproveitando a base do captive-portal (roteador, `View`, `Config`, `Session`, `admin.css`, ícones), SQLite com migrations, `/health` (banco + Squid)
+- [x] Processo de deploy (`bin/deploy.sh`): fast-forward, lint, testes, migrations como `proxymanager`, reload, `/health`. Desenvolvimento em `/root/proxymanager-dev`, produção em `/var/www/proxymanager`
+- [ ] Repositório no GitHub (`delanora/proxymanager`): cadastrar a deploy key da VM (com escrita), fazer o primeiro push e apontar a produção para o GitHub
+- [ ] IP da VM vem por DHCP: confirmar reserva no roteador do cliente, senão o endereço do proxy configurado nas máquinas pode mudar **[confirmar]**
 
 ## Fase 1: base do painel
 
