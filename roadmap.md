@@ -96,15 +96,18 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 ## Fase 3: logs
 
-- [ ] Importador incremental (`bin/console.php logs:importar`, timer systemd de 1 min):
-  - [ ] guarda inode e posição para continuar de onde parou e detectar a rotação
-  - [ ] extrai data, IP, código (`TCP_DENIED`, `TCP_TUNNEL`...), status HTTP, bytes, método, domínio, duração
-  - [ ] grava o domínio separado da URL (é por ele que se filtra e libera)
-- [ ] Tabela `acessos` com índices em data, IP, domínio e resultado; agregados por hora (`acessos_hora`) para os gráficos
-- [ ] Retenção: detalhe por 30 dias, agregados por 13 meses **[confirmar]** prazo de guarda exigido pelo cliente
-- [ ] Tela de logs: filtros por período, IP, domínio, liberado/negado; paginação; exportar CSV
-- [ ] "Ao vivo": últimas requisições atualizando a cada 5 s (lendo direto do fim do arquivo, sem esperar o importador)
-- [ ] Apelidos para IPs (ex.: `192.168.5.142` = "Recepção") **[confirmar]** se o cliente usa IP fixo ou DHCP com reserva; sem reserva o apelido não se sustenta
+- [x] Importador incremental (`logs:importar`, `proxymanager-logs.timer` a cada 1 min, como `proxymanager`, com trava contra execução dupla):
+  - [x] guarda inode, posição e assinatura da primeira linha: continua de onde parou, termina o `access.log.1` na rotação e recomeça se o arquivo for truncado
+  - [x] só importa linhas completas (a linha sendo escrita fica para a próxima vez)
+  - [x] extrai data, IP, resultado (`TCP_DENIED`, `TCP_TUNNEL`...), status, bytes, método, domínio, duração e URL (truncada)
+- [x] Tabelas `acessos` (detalhe) e `acessos_hora` (resumo por hora, máquina, domínio e resultado), com índices por data, IP e domínio
+- [x] Primeira importação: 1.291 linhas em 0,09 s (14/12/2026)
+- [x] Retenção configurável: detalhe por 90 dias (mesmo prazo do logrotate), resumo por 400 dias **[confirmar]** prazo de guarda exigido pelo cliente
+- [x] Tela de logs: período (hoje, ontem, 7 e 30 dias, personalizado), máquina, domínio e resultado; resumo, domínios, máquinas e detalhe paginado; exportar CSV (abre certo no Excel)
+- [x] **Filtro por computador** (pedido do usuário): no Início, seletor "Ver acessos" e tabela das máquinas do dia; nos logs, a máquina filtrada mostra os domínios que tentou acessar, liberados e negados, com atalho **Liberar** para os negados
+- [x] "Ao vivo": últimas requisições a cada 5 s, direto do arquivo, com filtro por máquina e "só negados" (pausa com a aba em segundo plano)
+- [x] Apelidos para IPs (ex.: "Recepção"), editáveis na tela da máquina, com aviso sobre DHCP sem reserva **[confirmar]** se o cliente usa IP fixo ou reserva
+- [x] `/health` informa se a importação está atrasada (sem derrubar o deploy); o Início avisa se a importação parou
 
 ## Fase 4: início e tela de negados
 
@@ -119,7 +122,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 - [ ] Decidir sobre o SquidAnalyzer: manter como relatório complementar ou desativar se o painel cobrir o uso
 - [ ] Perfis: `admin` (altera e aplica) e `leitura` (só logs); avaliar acesso do próprio cliente **[confirmar]**
-- [ ] Testes automatizados: validação de domínios, parser do log, geração do arquivo
+- [x] Testes automatizados: validação de domínios, parser do log, geração do arquivo, importador e consultas (29 testes, rodam em todo deploy)
 - [ ] Documentação em `docs/` (operação, restauração, como incluir um site pela linha de comando em emergência)
 - [ ] Teste de restauração do backup da VM
 

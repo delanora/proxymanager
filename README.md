@@ -35,6 +35,18 @@ systemctl daemon-reload && systemctl enable --now proxymanager-aplicar.path
 
 Logs do aplicador: `journalctl -t proxymanager-aplicar`.
 
+## Importação dos logs
+
+`proxymanager-logs.timer` roda `bin/console.php logs:importar` a cada minuto como `proxymanager`
+(lê o `access.log` pelo grupo `proxy`). Também não é instalado pelo deploy:
+
+```bash
+install -m 644 deploy/systemd/proxymanager-logs.* /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now proxymanager-logs.timer
+```
+
+Acompanhar: `systemctl list-timers proxymanager-logs.timer` e `journalctl -u proxymanager-logs`.
+
 ## Emergência (sem o painel)
 
 Edite `/etc/squid/liberados.txt`, rode `squid -k parse` e `squid -k reconfigure`. Depois, no painel, a tela de
