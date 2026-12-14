@@ -71,6 +71,30 @@ final class Consulta
         return $linhas;
     }
 
+    /** Negadas por domínio e máquina (base da tela de negados). @return list<array<string, mixed>> */
+    public function negadosPorDominioIp(int $limite = 20000): array
+    {
+        [$where, $p] = $this->filtros('hora');
+        $stmt = $this->pdo->prepare(
+            "SELECT dominio, ip, SUM(requisicoes) AS requisicoes, MAX(ultimo) AS ultimo
+               FROM acessos_hora WHERE {$where} AND negado = 1
+              GROUP BY dominio, ip LIMIT " . max(1, $limite)
+        );
+        $stmt->execute($p);
+        return $stmt->fetchAll();
+    }
+
+    /** Requisições por hora e domínio (para o gráfico separar o ruído). @return list<array<string, mixed>> */
+    public function porHoraDominio(): array
+    {
+        [$where, $p] = $this->filtros('hora');
+        $stmt = $this->pdo->prepare(
+            "SELECT hora, dominio, negado, SUM(requisicoes) AS requisicoes FROM acessos_hora WHERE {$where} GROUP BY hora, dominio, negado"
+        );
+        $stmt->execute($p);
+        return $stmt->fetchAll();
+    }
+
     public function totalDetalhe(): int
     {
         [$where, $p] = $this->filtros('data');

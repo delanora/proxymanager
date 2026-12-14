@@ -479,3 +479,41 @@ tr.linha-inativa td { color: var(--texto-3); }
 .apelido-maquina label { margin-top: 0; }
 .filtros-grade .ajuda { margin-top: 12px; }
 .filtros-campos { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+
+/* Séries dos gráficos: paleta categórica de referência (slots 1 e 2), validada nos dois temas; ruído em neutro */
+:root { --serie-1: #2a78d6; --serie-2: #eb6834; --serie-neutra: #b8bcc4; }
+:root[data-tema="escuro"] { --serie-1: #3987e5; --serie-2: #d95926; --serie-neutra: #4a5363; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) { --serie-1: #3987e5; --serie-2: #d95926; --serie-neutra: #4a5363; }
+}
+.serie-liberadas { fill: var(--serie-1); background: var(--serie-1); }
+.serie-negadas   { fill: var(--serie-2); background: var(--serie-2); }
+.serie-ruido     { fill: var(--serie-neutra); background: var(--serie-neutra); }
+.grafico-corpo { display: block; }
+.grafico-horas { display: block; width: 100%; height: auto; }
+.grafico-horas .grade { stroke: var(--borda); stroke-width: 1; }
+.grafico-horas .grade-base { stroke: var(--borda-forte); }
+.grafico-horas .eixo { fill: var(--texto-3); font: 400 12px var(--fonte); }
+.grafico-horas .alvo { fill: transparent; }
+.grafico-horas .barra-hora:hover .alvo { fill: var(--superficie-2); }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--texto-2); }
+.legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.legenda-marca { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.tabela-alternativa { margin-top: 12px; }
+.tabela-alternativa summary { cursor: pointer; color: var(--acao-texto); font-size: 13px; }
+.indicador-link { text-decoration: none; color: inherit; }
+.indicador-link:hover { border-color: var(--info-borda); }
+
+/* Negados */
+.abas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--borda); }
+.abas a { padding: 10px 14px; color: var(--texto-2); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.abas a:hover { color: var(--texto); }
+.abas a.ativa { color: var(--acao-texto); border-bottom-color: var(--acao); }
+.negado-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.negado-resumo { font-size: 13px; font-weight: 400; }
+.negado-acoes { display: flex; align-items: center; gap: 8px; flex: none; }
+.botao-pequeno { height: 30px; padding: 0 12px; font-size: 13px; }
+.opcoes { border: 0; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.opcoes legend { font-weight: 500; margin-bottom: 6px; padding: 0; }
+.opcoes input[type="radio"] { width: 18px; height: 18px; accent-color: var(--acao); flex: none; }
+.ajuda-topo { margin: 0 0 8px; font-size: 14px; color: var(--texto-2); }

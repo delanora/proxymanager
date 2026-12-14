@@ -7,6 +7,7 @@ $pill = ['ok' => ['pill-ok', 'Aplicada'], 'erro' => ['pill-erro', 'Recusada'], '
 $acoes = [
     'incluido' => 'Incluído', 'editado' => 'Editado', 'desativado' => 'Desativado', 'reativado' => 'Reativado',
     'importado' => 'Importado do arquivo',
+    'ignorado' => 'Marcado como ruído', 'deixou_de_ignorar' => 'Deixou de ser ruído',
 ];
 ?>
 <h1>Histórico</h1>
@@ -61,7 +62,7 @@ $acoes = [
                         $partes = [];
                         if (isset($det['antes'])) { $partes[] = 'antes: ' . $det['antes']; }
                         if (isset($det['grupo_antes'])) { $partes[] = 'grupo anterior: ' . $det['grupo_antes']; }
-                        foreach (['desativados' => 'desativados por cobertura', 'desativadas' => 'desativadas', 'cobertas' => 'já cobertos (entraram desativados)', 'invalidas' => 'inválidos (ignorados)'] as $k => $rot) {
+                        foreach (['desativados' => 'desativados por cobertura', 'desativadas' => 'desativadas', 'cobertas' => 'já cobertos (entraram desativados)', 'invalidas' => 'inválidos (ignorados)', 'absorvidas' => 'regras de ruído absorvidas'] as $k => $rot) {
                             if (!empty($det[$k])) { $partes[] = $rot . ': ' . implode(', ', (array) $det[$k]); }
                         }
                         echo e(implode(' · ', $partes));

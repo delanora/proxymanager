@@ -7,6 +7,7 @@ namespace App;
 use App\Database\Database;
 use App\Listas\Aplicador;
 use App\Listas\Historico;
+use App\Listas\Ignorados;
 use App\Listas\LiberadosRepository;
 use App\Listas\RedesRepository;
 use App\Logs\Consulta;
@@ -84,6 +85,11 @@ final class Services
     public function liberadosRepo(): LiberadosRepository
     {
         return new LiberadosRepository($this->db(), $this->historico());
+    }
+
+    public function ignorados(): Ignorados
+    {
+        return new Ignorados($this->db(), $this->historico());
     }
 
     public function redes(): RedesRepository

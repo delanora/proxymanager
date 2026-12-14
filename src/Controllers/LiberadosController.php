@@ -46,7 +46,7 @@ final class LiberadosController extends PainelController
         $sugestao = trim(Request::query('dominio'));
 
         return $this->form([
-            'id' => null, 'dominio' => $sugestao, 'subdominios' => true,
+            'id' => null, 'dominio' => $sugestao, 'subdominios' => Request::query('sub') !== '0',
             'grupo_id' => 0, 'novo_grupo' => '', 'observacao' => '',
         ]);
     }

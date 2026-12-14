@@ -104,6 +104,38 @@ final class Dominio
         return $nomeB === $base || str_ends_with($nomeB, '.' . $base);
     }
 
+    /**
+     * Domínio "registrável" de um endereço, para agrupar: assets.msn.com -> msn.com,
+     * www.itau.com.br -> itau.com.br, sefaz.sc.gov.br -> sc.gov.br. IPs voltam como estão.
+     */
+    public static function base(string $host): string
+    {
+        $host = mb_strtolower(ltrim(trim($host), '.'));
+        if ($host === '' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return $host;
+        }
+        $r = explode('.', $host);
+        $n = count($r);
+        if ($n <= 2) {
+            return $host;
+        }
+        $segundoNivel = array_merge(self::SEGUNDO_NIVEL_GENERICO, ['gov', 'jus', 'leg', 'mp', 'mil', 'def', 'coop', 'gob', 'ac', 'ne', 'or', 'go']);
+        $corte = strlen($r[$n - 1]) === 2 && in_array($r[$n - 2], $segundoNivel, true) ? 3 : 2;
+
+        return implode('.', array_slice($r, -$corte));
+    }
+
+    /** Alguma das regras cobre este endereço? */
+    public static function cobertoPorAlguma(string $host, array $regras): ?string
+    {
+        foreach ($regras as $r) {
+            if (self::cobre((string) $r, $host)) {
+                return (string) $r;
+            }
+        }
+        return null;
+    }
+
     public static function nome(string $regra): string
     {
         return ltrim($regra, '.');
