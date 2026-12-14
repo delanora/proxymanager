@@ -9,6 +9,7 @@ $itens = [
     'inicio'    => ['/', 'Início'],
     'liberados' => ['/liberados', 'Sites liberados'],
     'redes'     => ['/redes', 'Redes autorizadas'],
+    'logs'      => ['/logs', 'Logs'],
     'historico' => ['/historico', 'Histórico'],
 ];
 $tema = tema_painel();

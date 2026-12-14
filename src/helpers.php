@@ -57,6 +57,38 @@ function icone(string $nome, int $tamanho = 18): string
     );
 }
 
+/** Tamanho legível: 1.536 -> "1,5 KB". */
+function bytes_legiveis(int|float $bytes): string
+{
+    $u = ['B', 'KB', 'MB', 'GB', 'TB'];
+    $i = 0;
+    while ($bytes >= 1024 && $i < count($u) - 1) {
+        $bytes /= 1024;
+        $i++;
+    }
+    return number_format($bytes, $i === 0 ? 0 : 1, ',', '.') . ' ' . $u[$i];
+}
+
+/** Número com separador de milhar brasileiro. */
+function numero(int|float $n): string
+{
+    return number_format((float) $n, 0, ',', '.');
+}
+
+/** Tempo relativo curto: "agora", "há 5 min", "há 2 h", "há 3 dias". */
+function ha_quanto(?int $segundos): string
+{
+    if ($segundos === null) {
+        return '–';
+    }
+    return match (true) {
+        $segundos < 60    => 'agora',
+        $segundos < 3600  => 'há ' . intdiv($segundos, 60) . ' min',
+        $segundos < 86400 => 'há ' . intdiv($segundos, 3600) . ' h',
+        default           => 'há ' . intdiv($segundos, 86400) . ' dia(s)',
+    };
+}
+
 /** Tema do painel escolhido pelo administrador: 'claro', 'escuro' ou null (seguir o sistema). */
 function tema_painel(): ?string
 {

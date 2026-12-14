@@ -9,6 +9,10 @@ use App\Listas\Aplicador;
 use App\Listas\Historico;
 use App\Listas\LiberadosRepository;
 use App\Listas\RedesRepository;
+use App\Logs\Consulta;
+use App\Logs\Importador;
+use App\Logs\Maquinas;
+use App\Logs\Periodo;
 use App\Painel\Auditoria;
 use App\Painel\UsuarioRepository;
 use App\Security\RateLimiter;
@@ -104,6 +108,31 @@ final class Services
             (string) $this->config->get('aplicar.resultados', '/var/lib/proxymanager-resultados'),
             $this->arquivosSquid(),
         );
+    }
+
+    public function retencaoDias(): int
+    {
+        return max(1, (int) $this->config->get('logs.retencao_dias', 90));
+    }
+
+    public function importador(): Importador
+    {
+        return new Importador(
+            $this->db(),
+            (string) $this->config->get('squid.access_log', '/var/log/squid/access.log'),
+            $this->retencaoDias(),
+            max(1, (int) $this->config->get('logs.retencao_resumo_dias', 400)),
+        );
+    }
+
+    public function consulta(Periodo $periodo, string $ip = '', string $dominio = '', string $resultado = ''): Consulta
+    {
+        return new Consulta($this->db(), $periodo, $ip, $dominio, $resultado);
+    }
+
+    public function maquinas(): Maquinas
+    {
+        return new Maquinas($this->db());
     }
 
     public function view(): View

@@ -26,3 +26,58 @@
         sel.addEventListener('change', function () { if (sel.form) sel.form.submit(); });
     });
 })();
+
+// Logs ao vivo: busca as últimas requisições a cada 5 s e monta a tabela só com textContent (sem HTML vindo do servidor)
+(function () {
+    'use strict';
+    var painel = document.querySelector('[data-ao-vivo]');
+    if (!painel) return;
+    var corpo = painel.querySelector('[data-ao-vivo-linhas]');
+    var status = painel.querySelector('[data-ao-vivo-status]');
+    var url = painel.getAttribute('data-ao-vivo');
+
+    function celula(tr, texto, classe) {
+        var td = document.createElement('td');
+        if (classe) td.className = classe;
+        td.textContent = texto;
+        tr.appendChild(td);
+        return td;
+    }
+
+    function atualizar() {
+        if (document.hidden) return;
+        fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then(function (r) {
+                if (r.status === 401) { window.location.href = '/login'; throw new Error('sessão'); }
+                return r.json();
+            })
+            .then(function (dados) {
+                corpo.textContent = '';
+                if (!dados.linhas.length) {
+                    var tr = document.createElement('tr');
+                    var td = celula(tr, 'Nenhuma requisição recente com esses filtros.', 'vazio');
+                    td.colSpan = 5;
+                    corpo.appendChild(tr);
+                }
+                dados.linhas.forEach(function (l) {
+                    var tr = document.createElement('tr');
+                    celula(tr, l.hora, 'mono');
+                    celula(tr, l.ip + (l.apelido ? ' · ' + l.apelido : ''), 'mono');
+                    celula(tr, l.dominio, 'quebra');
+                    var td = document.createElement('td');
+                    var pill = document.createElement('span');
+                    pill.className = 'pill ' + (l.negado ? 'pill-erro' : 'pill-ok');
+                    pill.textContent = l.negado ? 'Negado' : 'Liberado';
+                    td.appendChild(pill);
+                    tr.appendChild(td);
+                    celula(tr, l.bytes, 'num');
+                    corpo.appendChild(tr);
+                });
+                status.textContent = 'Atualizado às ' + dados.atualizado;
+            })
+            .catch(function () { status.textContent = 'Sem conexão com o painel; tentando de novo…'; });
+    }
+
+    atualizar();
+    setInterval(atualizar, 5000);
+})();

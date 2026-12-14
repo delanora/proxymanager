@@ -1,0 +1,11 @@
+# Instalado em /etc/systemd/system/ (habilitar: systemctl enable --now proxymanager-logs.timer)
+[Unit]
+Description=Importa o access.log do Squid a cada minuto
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+# Instalado em /etc/systemd/system/
+[Unit]
+Description=Importa o access.log do Squid para o painel
+
+[Service]
+Type=oneshot
+User=proxymanager
+Group=proxymanager
+ExecStart=/usr/bin/php /var/www/proxymanager/bin/console.php logs:importar --silencioso
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=300

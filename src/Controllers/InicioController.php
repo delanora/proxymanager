@@ -5,34 +5,34 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Http\Response;
+use App\Logs\Periodo;
 
 /**
- * Início provisório (Fase 1): estado do Squid e últimos acessos lidos direto do log.
- * Os indicadores completos (por hora, top domínios, máquinas) chegam com o importador de logs (Fases 3 e 4).
+ * Início: estado do Squid, números de hoje e as máquinas do dia com atalho para ver o que cada uma acessou.
+ * Gráficos e top domínios chegam na Fase 4.
  */
 final class InicioController extends PainelController
 {
-    private const AMOSTRA = 200;
-
     public function index(): Response
     {
         if ($r = $this->guard()) {
             return $r;
         }
-
         $squid = $this->app->squid();
-        $ultimas = $this->app->accessLog()->ultimas(self::AMOSTRA);
-        $negadas = count(array_filter($ultimas, static fn (array $l): bool => $l['negado']));
+        $hoje = $this->app->consulta(Periodo::de('hoje'));
+        $estado = $this->app->importador()->estado();
 
         return $this->render('painel/inicio', [
-            'menu'       => 'inicio',
-            'titulo'     => 'Início',
-            'rodando'    => $squid->rodando(),
-            'idadeLog'   => $squid->idadeDoLog(),
-            'liberados'  => $this->app->liberados()->total(),
-            'amostra'    => count($ultimas),
-            'negadas'    => $negadas,
-            'recentes'   => array_slice($ultimas, 0, 25),
+            'menu'      => 'inicio',
+            'titulo'    => 'Início',
+            'rodando'   => $squid->rodando(),
+            'idadeLog'  => $squid->idadeDoLog(),
+            'liberados' => count($this->app->liberadosRepo()->regrasAtivas()),
+            'resumo'    => $hoje->resumo(),
+            'maquinas'  => $hoje->maquinas(50),
+            'importacaoIdade' => $estado ? max(0, time() - (int) $estado['executado_em']) : null,
+            'recentes'  => array_slice($this->app->accessLog()->ultimas(15), 0, 15),
+            'apelidos'  => $this->app->maquinas()->todos(),
         ]);
     }
 }

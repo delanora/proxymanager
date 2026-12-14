@@ -29,10 +29,19 @@ final class HealthController
         $squid = $this->app->squid()->rodando();
         $ok = $banco && $squid;
 
+        // Importação de logs parada não derruba o /health (o deploy depende dele); só é informada
+        $importacao = null;
+        try {
+            $estado = $banco ? $this->app->importador()->estado() : null;
+            $importacao = $estado ? max(0, time() - (int) $estado['executado_em']) : null;
+        } catch (\Throwable) {
+        }
+
         return Response::json([
-            'status' => $ok ? 'ok' : 'falha',
-            'banco'  => $banco,
-            'squid'  => $squid,
+            'status'     => $ok ? 'ok' : 'falha',
+            'banco'      => $banco,
+            'squid'      => $squid,
+            'importacao' => $importacao === null ? 'nunca' : ($importacao <= 600 ? 'ok' : 'atrasada'),
         ], $ok ? 200 : 503);
     }
 }

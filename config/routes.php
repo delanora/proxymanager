@@ -9,6 +9,7 @@ use App\Controllers\HealthController;
 use App\Controllers\HistoricoController;
 use App\Controllers\InicioController;
 use App\Controllers\LiberadosController;
+use App\Controllers\LogsController;
 use App\Controllers\RedesController;
 
 /** @var App\Http\Router $router */
@@ -47,3 +48,10 @@ $router->post('/aplicar/{lista}', [AplicarController::class, 'aplicar']);
 $router->get('/historico', [HistoricoController::class, 'index']);
 $router->get('/historico/{id}', [HistoricoController::class, 'ver']);
 $router->post('/historico/{id}/restaurar', [HistoricoController::class, 'restaurar']);
+
+// Logs de acesso
+$router->get('/logs', [LogsController::class, 'index']);
+$router->get('/logs/exportar', [LogsController::class, 'exportar']);
+$router->get('/logs/ao-vivo', [LogsController::class, 'aoVivo']);
+$router->get('/logs/ao-vivo.json', [LogsController::class, 'aoVivoJson']);
+$router->post('/maquinas/apelido', [LogsController::class, 'apelido']);

@@ -22,6 +22,12 @@ return [
         'access_log' => '/var/log/squid/access.log',
     ],
 
+    'logs' => [
+        // Detalhe de cada requisição (tela de logs) e resumo por hora (gráficos e totais)
+        'retencao_dias'        => 90,
+        'retencao_resumo_dias' => 400,
+    ],
+
     'aplicar' => [
         // Fila lida pelo aplicador root (proxymanager-aplicar.path) e pasta onde ele devolve o resultado
         'fila'       => '/var/lib/proxymanager/aplicar',

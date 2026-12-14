@@ -16,6 +16,8 @@ declare(strict_types=1);
  *   usuario:redefinir-senha <email>     nova senha provisória, troca exigida no próximo acesso
  *   usuario:desbloquear <email>
  *   usuario:ativar <email> | usuario:desativar <email>
+ *   logs:importar [--silencioso]
+ *        Importa as linhas novas do access.log (roda a cada minuto pelo proxymanager-logs.timer).
  *   listas:importar [--forcar]
  *        Carrega no painel o liberados.txt e o filtrados.txt em uso (só se o painel estiver vazio,
  *        a menos que --forcar). Comentários "# Grupo" viram grupos.
@@ -117,6 +119,18 @@ try {
             $app->usuarios()->setAtivo((int) $u['id'], $ativo);
             $registrar($ativo ? 'usuario_ativado' : 'usuario_desativado', (int) $u['id'], (string) $u['email']);
             echo $ativo ? "Ativado.\n" : "Desativado.\n";
+            break;
+
+        case 'logs:importar':
+            $trava = fopen(dirname($app->dbPath()) . '/importador.lock', 'c');
+            if ($trava === false || !flock($trava, LOCK_EX | LOCK_NB)) {
+                $fail('outra importação está em andamento.');
+            }
+            $r = $app->importador()->executar();
+            if (!in_array('--silencioso', $pos, true) || $r['ignoradas'] > 0 || $r['rotacao']) {
+                echo "Importadas: {$r['linhas']}; ignoradas: {$r['ignoradas']}; removidas pela retenção: {$r['removidas']}"
+                    . ($r['rotacao'] ? '; rotação do log detectada' : '') . "\n";
+            }
             break;
 
         case 'listas:importar':
