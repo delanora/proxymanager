@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace App;
 
 use App\Database\Database;
+use App\Painel\Auditoria;
+use App\Painel\UsuarioRepository;
+use App\Security\RateLimiter;
+use App\Squid\AccessLog;
+use App\Squid\ListaLiberados;
 use App\Squid\SquidStatus;
 use PDO;
 
@@ -15,8 +20,9 @@ final class Services
 {
     private ?PDO $db = null;
 
-    public function __construct(public readonly Config $config)
+    public function __construct(public readonly Config $config, ?PDO $db = null)
     {
+        $this->db = $db;
     }
 
     public function db(): PDO
@@ -29,12 +35,37 @@ final class Services
         return (string) $this->config->get('database.path', '/var/lib/proxymanager/proxymanager.db');
     }
 
+    public function usuarios(): UsuarioRepository
+    {
+        return new UsuarioRepository($this->db());
+    }
+
+    public function auditoria(): Auditoria
+    {
+        return new Auditoria($this->db());
+    }
+
+    public function rateLimiter(): RateLimiter
+    {
+        return new RateLimiter($this->db());
+    }
+
     public function squid(): SquidStatus
     {
         return new SquidStatus(
             (string) $this->config->get('squid.pid_file', '/run/squid.pid'),
             (string) $this->config->get('squid.access_log', '/var/log/squid/access.log'),
         );
+    }
+
+    public function accessLog(): AccessLog
+    {
+        return new AccessLog((string) $this->config->get('squid.access_log', '/var/log/squid/access.log'));
+    }
+
+    public function liberados(): ListaLiberados
+    {
+        return new ListaLiberados((string) $this->config->get('squid.liberados', '/etc/squid/liberados.txt'));
     }
 
     public function view(): View

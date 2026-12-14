@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Http\Response;
+use App\Services;
 
 /**
  * Saúde da aplicação para o deploy e o monitoramento: 200 se banco e Squid estão ok, 503 caso contrário.
  * Não expõe caminhos nem mensagens de erro.
  */
-final class HealthController extends Controller
+final class HealthController
 {
+    public function __construct(private readonly Services $app)
+    {
+    }
+
     public function index(): Response
     {
         $banco = false;

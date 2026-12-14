@@ -4,14 +4,9 @@
 /** @var string $csrf */
 /** @var list<array{tipo: string, msg: string}> $flash */
 /** @var string $menu */
+// Itens entram no menu conforme as fases são entregues (ver roadmap.md)
 $itens = [
-    'inicio'        => ['/', 'Início'],
-    'liberados'     => ['/liberados', 'Sites liberados'],
-    'redes'         => ['/redes', 'Redes autorizadas'],
-    'negados'       => ['/negados', 'Negados'],
-    'logs'          => ['/logs', 'Logs'],
-    'historico'     => ['/historico', 'Histórico'],
-    'configuracoes' => ['/configuracoes', 'Configurações'],
+    'inicio' => ['/', 'Início'],
 ];
 $tema = tema_painel();
 $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' => 'senha'];
@@ -23,7 +18,7 @@ $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' =>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="color-scheme" content="<?= $tema === 'claro' ? 'light' : ($tema === 'escuro' ? 'dark' : 'light dark') ?>">
-    <title><?= isset($titulo) ? e($titulo) . ' | ' : '' ?>Proxy Embracore</title>
+    <title><?= isset($titulo) ? e($titulo) . ' | ' : '' ?><?= e($nomeProxy ?? 'Proxy') ?> | Embracore</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="stylesheet" href="/assets/admin.css">
     <script src="/assets/admin.js" defer></script>
@@ -33,7 +28,7 @@ $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' =>
     <aside class="lateral-menu">
         <a class="marca" href="/">
             <img src="/assets/logo.png" alt="" width="28" height="28">
-            <span>Proxy</span>
+            <span><?= e($nomeProxy ?? 'Proxy') ?></span>
         </a>
         <nav class="menu" aria-label="Menu principal">
             <?php foreach ($itens as $chave => [$href, $rotulo]): ?>
