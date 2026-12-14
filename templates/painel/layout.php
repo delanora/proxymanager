@@ -13,6 +13,9 @@ $itens = [
     'logs'      => ['/logs', 'Logs'],
     'historico' => ['/historico', 'Histórico'],
 ];
+if (!empty($podeEditar)) {
+    $itens['usuarios'] = ['/usuarios', 'Usuários'];
+}
 $tema = tema_painel();
 $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' => 'senha'];
 ?>

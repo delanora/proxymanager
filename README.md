@@ -3,6 +3,8 @@
 Painel web para gerenciar o proxy Squid do cliente (sites liberados, redes autorizadas) e consultar os logs de acesso.
 Acompanhamento em [roadmap.md](roadmap.md). Padrão visual em [docs/design.md](docs/design.md) (o mesmo do portal cativo).
 
+Para o suporte: [operação](docs/operacao.md), [emergência](docs/emergencia.md) e [restauração](docs/restauracao.md).
+
 ## Stack
 
 - PHP 8.4 puro (Debian 13), sem framework; Composer só para o autoload
@@ -49,8 +51,7 @@ Acompanhar: `systemctl list-timers proxymanager-logs.timer` e `journalctl -u pro
 
 ## Emergência (sem o painel)
 
-Edite `/etc/squid/liberados.txt`, rode `squid -k parse` e `squid -k reconfigure`. Depois, no painel, a tela de
-aplicar mostra a entrada como "feita fora do painel": inclua-a no painel para não ser removida na próxima aplicação.
+Ver [docs/emergencia.md](docs/emergencia.md).
 
 ## Deploy
 

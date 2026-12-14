@@ -69,3 +69,37 @@ $t->test("usuário: mínimo de 8 caracteres", function (T $t): void {
     } catch (InvalidArgumentException) {
     }
 });
+
+$t->test('usuário: nunca fica sem admin ativo', function (T $t): void {
+    $repo = new UsuarioRepository(banco_de_teste());
+    $a = $repo->create('Admin', 'chefe@exemplo.com', 'uma-senha-bem-longa', 'admin', false);
+    $l = $repo->create('Leitor', 'leitor@exemplo.com', 'uma-senha-bem-longa', 'leitura', false);
+    foreach ([fn () => $repo->alterarAtivo($a, false), fn () => $repo->setPerfil($a, 'leitura')] as $i => $fn) {
+        try {
+            $fn();
+            $t->true(false, "caso {$i}: deixou sem admin");
+        } catch (InvalidArgumentException) {
+        }
+    }
+    $repo->alterarAtivo($l, false);
+    $repo->alterarAtivo($l, true);
+    $repo->setPerfil($l, 'admin');
+    $t->eq(2, $repo->adminsAtivos());
+    $repo->setPerfil($a, 'leitura');
+    $repo->alterarAtivo($a, false);
+    $t->eq(1, $repo->adminsAtivos());
+});
+
+$t->test('usuário: nome e perfil validados', function (T $t): void {
+    $repo = new UsuarioRepository(banco_de_teste());
+    $id = $repo->create('Fulano', 'f@exemplo.com', 'uma-senha-bem-longa', 'admin', false);
+    $repo->setNome($id, '  Fulano de Tal ');
+    $t->eq('Fulano de Tal', $repo->find($id)['nome']);
+    foreach ([fn () => $repo->setNome($id, '  '), fn () => $repo->setPerfil($id, 'root')] as $i => $fn) {
+        try {
+            $fn();
+            $t->true(false, "caso {$i} aceito");
+        } catch (InvalidArgumentException) {
+        }
+    }
+});

@@ -12,6 +12,7 @@ use App\Controllers\LiberadosController;
 use App\Controllers\LogsController;
 use App\Controllers\NegadosController;
 use App\Controllers\RedesController;
+use App\Controllers\UsuariosController;
 
 /** @var App\Http\Router $router */
 
@@ -63,3 +64,13 @@ $router->get('/negados/ignorar', [NegadosController::class, 'ignorarForm']);
 $router->post('/negados/ignorar', [NegadosController::class, 'ignorar']);
 $router->get('/negados/ignorados', [NegadosController::class, 'ignorados']);
 $router->post('/negados/ignorados/remover', [NegadosController::class, 'remover']);
+
+// Usuários do painel (só admin)
+$router->get('/usuarios', [UsuariosController::class, 'index']);
+$router->get('/usuarios/novo', [UsuariosController::class, 'novo']);
+$router->post('/usuarios', [UsuariosController::class, 'criar']);
+$router->get('/usuarios/{id}', [UsuariosController::class, 'editar']);
+$router->post('/usuarios/{id}', [UsuariosController::class, 'salvar']);
+$router->post('/usuarios/{id}/ativo', [UsuariosController::class, 'ativo']);
+$router->post('/usuarios/{id}/senha', [UsuariosController::class, 'senha']);
+$router->post('/usuarios/{id}/desbloquear', [UsuariosController::class, 'desbloquear']);

@@ -25,6 +25,28 @@
     document.querySelectorAll('[data-enviar-ao-mudar]').forEach(function (sel) {
         sel.addEventListener('change', function () { if (sel.form) sel.form.submit(); });
     });
+
+    // Botões com data-confirmar pedem confirmação antes de enviar o formulário
+    document.querySelectorAll('[data-confirmar]').forEach(function (botao) {
+        botao.addEventListener('click', function (ev) {
+            if (!window.confirm(botao.getAttribute('data-confirmar'))) ev.preventDefault();
+        });
+    });
+
+    // data-copiar="id": copia o valor do campo indicado
+    document.querySelectorAll('[data-copiar]').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            var campo = document.getElementById(botao.getAttribute('data-copiar'));
+            if (!campo) return;
+            campo.select();
+            var ok = function () { botao.textContent = 'Copiada'; };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(campo.value).then(ok);
+            } else if (document.execCommand('copy')) {
+                ok();
+            }
+        });
+    });
 })();
 
 // Logs ao vivo: busca as últimas requisições a cada 5 s e monta a tabela só com textContent (sem HTML vindo do servidor)

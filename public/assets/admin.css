@@ -517,3 +517,6 @@ tr.linha-inativa td { color: var(--texto-3); }
 .opcoes legend { font-weight: 500; margin-bottom: 6px; padding: 0; }
 .opcoes input[type="radio"] { width: 18px; height: 18px; accent-color: var(--acao); flex: none; }
 .ajuda-topo { margin: 0 0 8px; font-size: 14px; color: var(--texto-2); }
+
+/* Senha provisória (tela de usuários) */
+.senha-provisoria { font-size: 18px; letter-spacing: 0.04em; }

@@ -7,7 +7,9 @@ namespace App\Painel;
 use PDO;
 
 /**
- * Usuários do painel. Perfis: 'admin' (altera e aplica) e 'leitura' (só consulta, a partir da Fase 5).
+ * Usuários do painel. Perfis: 'admin' (altera, aplica e cadastra usuários) e 'leitura' (só consulta).
+ *
+ * Regra de segurança: sempre sobra ao menos um admin ativo (não dá para desativar nem rebaixar o último).
  */
 final class UsuarioRepository
 {
@@ -82,6 +84,48 @@ final class UsuarioRepository
     public function setAtivo(int $id, bool $ativo): void
     {
         $this->pdo->prepare('UPDATE usuarios SET ativo = ? WHERE id = ?')->execute([(int) $ativo, $id]);
+    }
+
+    public function setNome(int $id, string $nome): void
+    {
+        $nome = trim($nome);
+        if ($nome === '' || mb_strlen($nome) > 120) {
+            throw new \InvalidArgumentException('Informe o nome (até 120 caracteres).');
+        }
+        $this->pdo->prepare('UPDATE usuarios SET nome = ? WHERE id = ?')->execute([$nome, $id]);
+    }
+
+    public function setPerfil(int $id, string $perfil): void
+    {
+        if (!in_array($perfil, self::PERFIS, true)) {
+            throw new \InvalidArgumentException('Perfil inválido.');
+        }
+        $u = $this->find($id) ?? throw new \InvalidArgumentException('Usuário não encontrado.');
+        if ($perfil !== 'admin' && $this->ultimoAdminAtivo($u)) {
+            throw new \InvalidArgumentException('Este é o único administrador ativo. Promova outro antes de mudar este perfil.');
+        }
+        $this->pdo->prepare('UPDATE usuarios SET perfil = ? WHERE id = ?')->execute([$perfil, $id]);
+    }
+
+    /** Ativa ou desativa respeitando a regra do último admin (o console usa setAtivo direto, para emergência). */
+    public function alterarAtivo(int $id, bool $ativo): void
+    {
+        $u = $this->find($id) ?? throw new \InvalidArgumentException('Usuário não encontrado.');
+        if (!$ativo && $this->ultimoAdminAtivo($u)) {
+            throw new \InvalidArgumentException('Este é o único administrador ativo e não pode ser desativado.');
+        }
+        $this->setAtivo($id, $ativo);
+    }
+
+    public function adminsAtivos(): int
+    {
+        return (int) $this->pdo->query("SELECT COUNT(*) FROM usuarios WHERE perfil = 'admin' AND ativo = 1")->fetchColumn();
+    }
+
+    /** @param array<string, mixed> $u */
+    private function ultimoAdminAtivo(array $u): bool
+    {
+        return $u['perfil'] === 'admin' && (int) $u['ativo'] === 1 && $this->adminsAtivos() <= 1;
     }
 
     /** Ao atingir o limite de falhas, bloqueia por alguns minutos e zera o contador. */
