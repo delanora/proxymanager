@@ -448,3 +448,16 @@ tr.linha-inativa td { color: var(--texto-3); }
 .conteudo-versao[open] summary { border-bottom: 1px solid var(--borda); }
 .conteudo-versao pre { margin: 0; padding: 16px 18px; max-height: 480px; overflow: auto; white-space: pre; }
 .restaurar { margin-top: 20px; }
+
+/* Grupos de domínios recolhíveis (recolhidos por padrão; abertos quando há busca) */
+.grupo-recolhivel > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; user-select: none; }
+.grupo-recolhivel > summary::-webkit-details-marker { display: none; }
+.grupo-recolhivel:not([open]) > summary { border-bottom: 0; }
+.grupo-recolhivel > summary:hover { background: var(--superficie-2); border-radius: 12px; }
+.grupo-recolhivel[open] > summary:hover { border-radius: 12px 12px 0 0; }
+.grupo-recolhivel > summary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--foco); border-radius: 12px; }
+.alternar-grupo { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; color: var(--texto-2); border: 1px solid var(--borda); background: var(--superficie); flex: none; }
+.grupo-recolhivel > summary:hover .alternar-grupo { color: var(--acao-texto); border-color: var(--info-borda); }
+.grupo-recolhivel .icone-recolher, .grupo-recolhivel[open] .icone-expandir { display: none; }
+.grupo-recolhivel[open] .icone-recolher { display: inline-flex; }
+.grupo-recolhivel .icone-expandir { display: inline-flex; }

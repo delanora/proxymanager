@@ -45,8 +45,11 @@ $voltar = '/liberados' . ($busca !== '' || $inativos ? '?' . http_build_query(ar
 <p class="suave resumo-lista"><?= e((string) $total) ?> regra(s) ativa(s) no painel.</p>
 
 <?php foreach ($porGrupo as $grupo => $itens): ?>
-    <section class="painel bloco-grupo">
-        <h2 class="painel-cabecalho"><?= e($grupo) ?> <span class="suave">· <?= e((string) count($itens)) ?></span></h2>
+    <details class="painel bloco-grupo grupo-recolhivel"<?= $busca !== '' ? ' open' : '' ?>>
+        <summary class="painel-cabecalho">
+            <span><?= e($grupo) ?> <span class="suave">· <?= e((string) count($itens)) ?></span></span>
+            <span class="alternar-grupo" aria-hidden="true"><span class="icone-expandir"><?= icone('mais', 16) ?></span><span class="icone-recolher"><?= icone('menos', 16) ?></span></span>
+        </summary>
         <div class="tabela-interna">
             <table>
                 <thead><tr><th>Domínio</th><th>Abrangência</th><th>Observação</th><th>Atualizado</th><?php if ($podeEditar): ?><th></th><?php endif; ?></tr></thead>
@@ -73,7 +76,7 @@ $voltar = '/liberados' . ($busca !== '' || $inativos ? '?' . http_build_query(ar
                 </tbody>
             </table>
         </div>
-    </section>
+    </details>
 <?php endforeach; ?>
 <?php if (!$porGrupo): ?>
     <section class="painel"><p class="vazio"><?= $busca !== '' ? 'Nenhum domínio encontrado para essa busca.' : 'Nenhum domínio cadastrado.' ?></p></section>
