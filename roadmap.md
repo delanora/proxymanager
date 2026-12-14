@@ -92,7 +92,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 - [x] Histórico: aplicações (quem, quando, motivo, entram/saem, versão no git) e edições; **restaurar** uma versão carrega a lista no painel para revisar e aplicar
 - [x] Tela de redes autorizadas (`filtrados.txt`): CIDR validado (início de rede, máscara mínima /16), cobertura entre redes, não permite desativar a última rede
 - [x] Teste real: lista regravada no formato do painel com as mesmas 57 entradas (aplicação #1, commit `f4a0dea`), Squid ativo e cliente navegando
-- [ ] Perfil `leitura` já bloqueia as edições; cadastro de usuários pelo painel fica para a Fase 5
+- [x] Perfil `leitura` já bloqueia as edições; cadastro de usuários pelo painel entregue na Fase 5
 
 ## Fase 3: logs
 
@@ -124,10 +124,13 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 ## Fase 5: acabamento
 
 - [ ] Decidir sobre o SquidAnalyzer: manter como relatório complementar ou desativar se o painel cobrir o uso
-- [ ] Perfis: `admin` (altera e aplica) e `leitura` (só logs); avaliar acesso do próprio cliente **[confirmar]**
+- [x] Perfis `admin` (altera, aplica e cadastra usuários) e `leitura` (vê tudo, não altera nada), com tela **Usuários** (só admin): criar, editar nome e perfil, redefinir senha, desbloquear, desativar (14/12/2026)
+  - [x] senha provisória mostrada uma única vez, sem passar pela sessão; troca exigida no primeiro acesso
+  - [x] nunca fica sem admin ativo; ninguém altera o próprio perfil nem se desativa; tudo na auditoria
+- [ ] Acesso do próprio cliente ao painel (perfil `leitura`): hoje o painel só abre pela VPN Embracore **[confirmar]**
 - [x] Testes automatizados: validação de domínios, parser do log, geração do arquivo, importador e consultas (34 testes, rodam em todo deploy)
-- [ ] Documentação em `docs/` (operação, restauração, como incluir um site pela linha de comando em emergência)
-- [ ] Teste de restauração do backup da VM
+- [x] Documentação em `docs/`: [operação](docs/operacao.md), [emergência](docs/emergencia.md) (incluir site e voltar versão pela linha de comando) e [restauração](docs/restauracao.md) (14/12/2026)
+- [ ] Teste de restauração do backup da VM: roteiro pronto em `docs/restauracao.md`; depende de acesso ao hypervisor **[confirmar: ferramenta, frequência e retenção do backup]**
 
 ## Fora do escopo por ora
 
