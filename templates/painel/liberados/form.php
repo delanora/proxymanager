@@ -15,7 +15,7 @@ $novo = $dados['id'] === null;
 
     <label for="dominio">Domínio</label>
     <input id="dominio" name="dominio" class="mono" value="<?= e($dados['dominio']) ?>" placeholder="exemplo.com.br" autocomplete="off" required<?= $novo ? ' autofocus' : '' ?><?= $erro ? ' aria-invalid="true"' : '' ?>>
-    <p class="ajuda">Pode colar o endereço completo do navegador: o painel extrai o domínio.</p>
+    <p class="ajuda">Pode colar o endereço completo do navegador: o painel extrai o domínio (e tira o www quando os subdomínios estão incluídos).</p>
 
     <label class="checkbox"><input type="checkbox" name="subdominios" value="1"<?= $dados['subdominios'] ? ' checked' : '' ?>> Incluir subdomínios</label>
     <p class="ajuda">Marcado, libera também www, login, app e qualquer outro endereço terminado nesse domínio. É o recomendado para bancos e órgãos públicos, que usam vários endereços.</p>

@@ -29,6 +29,8 @@ $t->test('domínio: normaliza o que o usuário cola', function (T $t): void {
     $t->eq('sefaz.sc.gov.br', Dominio::normalizar(' sefaz.sc.gov.br:443 ', false));
     $t->eq('.xn--caf-dma.com.br', Dominio::normalizar('café.com.br', true));
     $t->eq('.bradesco', Dominio::normalizar('.bradesco', false));
+    $t->eq('.caixa.gov.br', Dominio::normalizar('https://www.caixa.gov.br/x', true));
+    $t->eq('www.caixa.gov.br', Dominio::normalizar('https://www.caixa.gov.br/x', false));
     $t->eq('.gov.br', Dominio::normalizar('.gov.br', false));
     $t->eq('.inter.co', Dominio::normalizar('inter.co', true));
 });
@@ -37,6 +39,7 @@ $t->test('domínio: recusa entradas perigosas ou inválidas', function (T $t) us
     $falha($t, fn () => Dominio::normalizar('.com.br', false), 'amplo demais');
     $falha($t, fn () => Dominio::normalizar('com', true), 'amplo demais');
     $falha($t, fn () => Dominio::normalizar('net.br', true), 'amplo demais');
+    $falha($t, fn () => Dominio::normalizar('www.com.br', true), 'amplo demais');
     $falha($t, fn () => Dominio::normalizar('192.168.0.1', true), 'IP');
     $falha($t, fn () => Dominio::normalizar('exa mple.com', true), 'inválido');
     $falha($t, fn () => Dominio::normalizar('-x.com', true), 'inválido');

@@ -70,6 +70,11 @@ final class Dominio
             throw new InvalidArgumentException('Domínio inválido: use letras, números, hífen e ponto (ex.: exemplo.com.br).');
         }
 
+        // "www.exemplo.com.br" com subdomínios quase sempre quer dizer o domínio todo
+        if ($subdominios && str_starts_with($v, 'www.') && substr_count($v, '.') >= 2) {
+            $v = substr($v, 4);
+        }
+
         $rotulos = explode('.', $v);
         if (count($rotulos) === 1 && in_array($v, self::TOPO_GENERICO, true)) {
             throw new InvalidArgumentException("\".{$v}\" é amplo demais: liberaria praticamente todos os sites terminados em .{$v}.");
