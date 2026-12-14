@@ -11,7 +11,7 @@ final class InicioController extends Controller
 {
     public function index(): Response
     {
-        return Response::html($this->app->view()->render('painel/em-construcao', [
+        return Response::html($this->app->view()->render('painel/em_construcao', [
             'usuario' => null,
             'csrf'    => '',
             'flash'   => [],
