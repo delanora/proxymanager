@@ -425,3 +425,25 @@ td.quebra { white-space: normal; }
     .grade-2 { grid-template-columns: minmax(0, 1fr); }
     .formulario { padding: 20px; }
 }
+
+/* Listas do proxy (sites liberados, redes, aplicar, histórico) */
+.faixa-pendencias { align-items: center; }
+.faixa-pendencias > span { flex: 1; }
+.faixa-pendencias .botao { flex: none; }
+.resumo-lista { margin: 0 0 16px; }
+.bloco-grupo { margin-bottom: 20px; }
+.painel-cabecalho .suave { font-weight: 400; }
+tr.linha-inativa td { color: var(--texto-3); }
+.filtros label.checkbox { margin: 0 0 10px; font-size: 14px; color: var(--texto); }
+.lista-diff { list-style: none; margin: 0; padding: 8px 0; max-height: 420px; overflow-y: auto; }
+.lista-diff li { padding: 6px 18px; }
+.lista-diff-entra li.mono { color: var(--ok-texto); }
+.lista-diff-sai li.mono { color: var(--erro-texto); }
+.formulario-aplicar { margin-top: 20px; }
+.detalhes-aplicacao { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.detalhes-aplicacao .suave { display: block; font-size: 12px; margin-bottom: 2px; }
+.conteudo-versao { margin-top: 20px; }
+.conteudo-versao summary { cursor: pointer; border-bottom: 0; }
+.conteudo-versao[open] summary { border-bottom: 1px solid var(--borda); }
+.conteudo-versao pre { margin: 0; padding: 16px 18px; max-height: 480px; overflow: auto; white-space: pre; }
+.restaurar { margin-top: 20px; }

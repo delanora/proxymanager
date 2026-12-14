@@ -1,0 +1,9 @@
+# Instalado em /etc/systemd/system/
+[Unit]
+Description=Aplica as listas do Squid pedidas pelo painel
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/proxymanager-aplicar
+TimeoutStartSec=60
+PrivateTmp=yes

@@ -16,9 +16,13 @@ declare(strict_types=1);
  *   usuario:redefinir-senha <email>     nova senha provisória, troca exigida no próximo acesso
  *   usuario:desbloquear <email>
  *   usuario:ativar <email> | usuario:desativar <email>
+ *   listas:importar [--forcar]
+ *        Carrega no painel o liberados.txt e o filtrados.txt em uso (só se o painel estiver vazio,
+ *        a menos que --forcar). Comentários "# Grupo" viram grupos.
  */
 
 use App\Config;
+use App\Listas\ArquivoLista;
 use App\Database\Migrator;
 use App\Painel\UsuarioRepository;
 use App\Services;
@@ -113,6 +117,36 @@ try {
             $app->usuarios()->setAtivo((int) $u['id'], $ativo);
             $registrar($ativo ? 'usuario_ativado' : 'usuario_desativado', (int) $u['id'], (string) $u['email']);
             echo $ativo ? "Ativado.\n" : "Desativado.\n";
+            break;
+
+        case 'listas:importar':
+            $forcar = in_array('--forcar', $pos, true) || isset($args['forcar']);
+            $arquivos = $app->arquivosSquid();
+            $lib = $app->liberadosRepo();
+            if ($lib->total() > 0 && !$forcar) {
+                echo "Sites liberados: o painel já tem dados; nada importado (use --forcar para substituir).\n";
+            } else {
+                $c = file_get_contents($arquivos['liberados']) ?: $fail('não foi possível ler ' . $arquivos['liberados']);
+                $r = $lib->substituir(ArquivoLista::grupos($c), 'importacao', 'importado');
+                echo "Sites liberados: {$r['ativas']} ativos importados.\n";
+                if ($r['cobertas']) {
+                    echo '  Entraram desativados por já estarem cobertos por outra regra: ' . implode(', ', $r['cobertas']) . "\n";
+                }
+                if ($r['invalidas']) {
+                    echo '  Ignorados por formato inválido: ' . implode(', ', $r['invalidas']) . "\n";
+                }
+            }
+            $redes = $app->redes();
+            if ($redes->total() > 0 && !$forcar) {
+                echo "Redes: o painel já tem dados; nada importado.\n";
+            } else {
+                $c = file_get_contents($arquivos['filtrados']) ?: $fail('não foi possível ler ' . $arquivos['filtrados']);
+                $r = $redes->substituir(ArquivoLista::entradas($c), 'importacao', 'importado');
+                echo "Redes: {$r['ativas']} ativas importadas.\n";
+                if ($r['invalidas']) {
+                    echo '  Ignoradas por formato inválido: ' . implode(', ', $r['invalidas']) . "\n";
+                }
+            }
             break;
 
         default:

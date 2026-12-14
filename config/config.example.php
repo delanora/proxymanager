@@ -17,8 +17,15 @@ return [
 
     'squid' => [
         'liberados'  => '/etc/squid/liberados.txt',
+        'filtrados'  => '/etc/squid/filtrados.txt',
         'pid_file'   => '/run/squid.pid',
         'access_log' => '/var/log/squid/access.log',
+    ],
+
+    'aplicar' => [
+        // Fila lida pelo aplicador root (proxymanager-aplicar.path) e pasta onde ele devolve o resultado
+        'fila'       => '/var/lib/proxymanager/aplicar',
+        'resultados' => '/var/lib/proxymanager-resultados',
     ],
 
     'painel' => [

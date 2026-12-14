@@ -84,6 +84,31 @@ abstract class PainelController
         return null;
     }
 
+    /** Perfil 'leitura' só consulta. Use depois do guard()/guardPost(). */
+    protected function exigirEdicao(): ?Response
+    {
+        if (($this->user['perfil'] ?? '') !== 'admin') {
+            Session::flash('erro', 'Seu perfil permite apenas consulta.');
+            return Response::redirect('/');
+        }
+        return null;
+    }
+
+    protected function podeEditar(): bool
+    {
+        return ($this->user['perfil'] ?? '') === 'admin';
+    }
+
+    protected function email(): string
+    {
+        return (string) ($this->user['email'] ?? 'desconhecido');
+    }
+
+    protected static function id(string $v): int
+    {
+        return ctype_digit($v) ? (int) $v : 0;
+    }
+
     /** @param array<string, mixed> $vars */
     protected function render(string $template, array $vars = [], int $status = 200): Response
     {
@@ -92,6 +117,7 @@ abstract class PainelController
             'csrf'    => Session::csrfToken(),
             'flash'   => Session::takeFlash(),
             'menu'    => $vars['menu'] ?? '',
+            'podeEditar' => $this->podeEditar(),
             'nomeProxy' => (string) $this->app->config->get('app.nome', 'Proxy'),
         ], 'painel/layout');
 

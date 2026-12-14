@@ -10,7 +10,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 | Servidor | VM Debian 13 (trixie), 1 vCPU, 967 MB de RAM, **sem swap**, disco 16 GB (9% usado) |
 | Rede | `ens18` 192.168.5.140/24 (rede do cliente) e `embracore-vpn5` 172.16.130.87/17 (VPN Embracore) |
 | Squid | 6.13, porta 3128, sem cache em disco (`cache deny all`) |
-| Regra de acesso | Só a origem `filtrados.txt` (hoje `192.168.5.0/24`) navega, e só para `liberados.txt` (57 domínios em 8 grupos por comentário). Todo o resto é negado |
+| Regra de acesso | Só a origem `filtrados.txt` (hoje `192.168.5.0/24`) navega, e só para `liberados.txt` (56 domínios em 8 grupos por comentário). Todo o resto é negado |
 | Log | `/var/log/squid/access.log`, formato nativo `squid` (data em epoch, IP, código, bytes, método, URL). HTTPS aparece só como `CONNECT dominio:443`, sem caminho. Sem usuário (não há autenticação no proxy) |
 | Rotação | logrotate diário, 90 dias, compactado; roda o SquidAnalyzer antes de rotacionar |
 | Relatórios | SquidAnalyzer (cron de hora em hora) em `http://<vpn>/squidreport`, Apache com Basic Auth e restrito a `172.16.128.0/17` |
@@ -60,18 +60,12 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 ## Fase 1: base do painel
 
-- [x] Esqueleto copiado do captive-portal: roteador, `View`, `Config`, `Env`, `helpers.php` (`icone()`, `e()`), CSRF
-- [x] Layout com barra lateral; os itens (Sites liberados, Redes autorizadas, Negados, Logs, Histórico, Configurações) entram no menu à medida que cada fase é entregue
-- [x] `admin.css`/`admin.js` do captive com os mesmos tokens e alternador Claro/Escuro/Sistema (cookie `pm_tema`)
-- [x] Login próprio (Argon2id), sessão `pm_sess` `HttpOnly`/`SameSite=Strict`, expiração por inatividade (30 min) e absoluta (8 h), 20 tentativas por IP a cada 15 min, bloqueio de 15 min após 5 senhas erradas, mesma resposta para e-mail inexistente
-- [x] Troca de senha (`/conta/senha`), obrigatória no primeiro acesso
-- [x] Usuários pelo console (`usuario:criar`, `usuario:listar`, `usuario:redefinir-senha`, `usuario:desbloquear`, `usuario:ativar`/`desativar`), com senha provisória gerada e exibida uma única vez; perfis `admin` e `leitura` já previstos no banco
-- [x] Auditoria (`auditoria`): logins, falhas, bloqueios, troca de senha e ações do console
-- [x] Início provisório: estado do Squid, total de sites liberados, último acesso registrado, % de negadas nas últimas 200 requisições, últimos 25 acessos e atalho para o SquidAnalyzer
-- [ ] Criar o primeiro usuário (feito pelo responsável, para a senha provisória não passar por terceiros)
-- [ ] HTTPS no painel: hoje a senha trafega em HTTP dentro da VPN **[confirmar]** se a VPN é considerada suficiente
-- [x] Apache: só `public/` exposto, cabeçalhos de segurança (CSP, nosniff, DENY), `Require ip 172.16.128.0/17` (feito na Fase 0); a aplicação confere a rede de novo
-- [x] Endpoint `/health` (banco acessível, Squid rodando); "última importação recente" entra junto com o importador (Fase 3)
+- [ ] Esqueleto copiado do captive-portal: roteador, `View`, `Config`, `Env`, `helpers.php` (`icone()`, `e()`), CSRF
+- [ ] Layout com barra lateral: Início, Sites liberados, Redes autorizadas, Negados, Logs, Histórico, Configurações
+- [ ] `admin.css`/`admin.js` do captive com os mesmos tokens e alternador Claro/Escuro/Sistema
+- [ ] Login próprio (senha com `password_hash`), sessão com cookie `HttpOnly`/`SameSite=Strict`, limite de tentativas
+- [ ] Apache: só `public/` exposto, cabeçalhos de segurança (CSP, nosniff, DENY), `Require ip 172.16.128.0/17`
+- [ ] Endpoint `/health` (banco acessível, Squid rodando, última importação de log recente)
 
 ## Fase 2: gerenciamento da lista de liberados
 

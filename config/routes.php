@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AplicarController;
 use App\Controllers\AuthController;
 use App\Controllers\ContaController;
 use App\Controllers\HealthController;
+use App\Controllers\HistoricoController;
 use App\Controllers\InicioController;
+use App\Controllers\LiberadosController;
+use App\Controllers\RedesController;
 
 /** @var App\Http\Router $router */
 
@@ -19,3 +23,27 @@ $router->get('/', [InicioController::class, 'index']);
 
 $router->get('/conta/senha', [ContaController::class, 'senhaForm']);
 $router->post('/conta/senha', [ContaController::class, 'senha']);
+
+// Sites liberados (liberados.txt)
+$router->get('/liberados', [LiberadosController::class, 'index']);
+$router->get('/liberados/novo', [LiberadosController::class, 'novo']);
+$router->post('/liberados', [LiberadosController::class, 'criar']);
+$router->get('/liberados/{id}', [LiberadosController::class, 'editar']);
+$router->post('/liberados/{id}', [LiberadosController::class, 'salvar']);
+$router->post('/liberados/{id}/ativo', [LiberadosController::class, 'ativo']);
+
+// Redes autorizadas (filtrados.txt)
+$router->get('/redes', [RedesController::class, 'index']);
+$router->get('/redes/nova', [RedesController::class, 'nova']);
+$router->post('/redes', [RedesController::class, 'criar']);
+$router->get('/redes/{id}', [RedesController::class, 'editar']);
+$router->post('/redes/{id}', [RedesController::class, 'salvar']);
+$router->post('/redes/{id}/ativo', [RedesController::class, 'ativo']);
+
+// Revisar e aplicar no Squid
+$router->get('/aplicar/{lista}', [AplicarController::class, 'revisar']);
+$router->post('/aplicar/{lista}', [AplicarController::class, 'aplicar']);
+
+$router->get('/historico', [HistoricoController::class, 'index']);
+$router->get('/historico/{id}', [HistoricoController::class, 'ver']);
+$router->post('/historico/{id}/restaurar', [HistoricoController::class, 'restaurar']);

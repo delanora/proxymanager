@@ -14,11 +14,11 @@
     <input id="atual" name="atual" type="password" autocomplete="current-password" required>
 
     <label for="nova">Nova senha</label>
-    <input id="nova" name="nova" type="password" autocomplete="new-password" minlength="8" required>
-    <p class="ajuda">Mínimo de 8 caracteres.</p>
+    <input id="nova" name="nova" type="password" autocomplete="new-password" minlength="12" required>
+    <p class="ajuda">Mínimo de 12 caracteres.</p>
 
     <label for="confirmacao">Repita a nova senha</label>
-    <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="8" required>
+    <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="12" required>
 
     <div class="botoes">
         <button type="submit" class="botao">Salvar</button>

@@ -1,0 +1,10 @@
+# Instalado em /etc/systemd/system/ (habilitar: systemctl enable --now proxymanager-aplicar.path)
+[Unit]
+Description=Pedidos do painel para aplicar listas do Squid
+
+[Path]
+PathExists=/var/lib/proxymanager/aplicar/pedido
+Unit=proxymanager-aplicar.service
+
+[Install]
+WantedBy=multi-user.target

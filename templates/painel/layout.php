@@ -6,7 +6,10 @@
 /** @var string $menu */
 // Itens entram no menu conforme as fases são entregues (ver roadmap.md)
 $itens = [
-    'inicio' => ['/', 'Início'],
+    'inicio'    => ['/', 'Início'],
+    'liberados' => ['/liberados', 'Sites liberados'],
+    'redes'     => ['/redes', 'Redes autorizadas'],
+    'historico' => ['/historico', 'Histórico'],
 ];
 $tema = tema_painel();
 $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' => 'senha'];

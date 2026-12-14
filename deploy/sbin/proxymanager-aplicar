@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Aplicador das listas do Squid (roda como root, disparado pelo proxymanager-aplicar.path).
+# Instalado em /usr/local/sbin/proxymanager-aplicar
+#
+# O painel (usuário proxymanager, sem privilégios) deixa em /var/lib/proxymanager/aplicar/:
+#   <tipo>.txt  conteúdo candidato (tipo = liberados | filtrados)
+#   pedido      linhas chave=valor: id, tipo, usuario, mensagem
+# Este script:
+#   1. valida o pedido e cada linha do candidato (sem confiar no painel)
+#   2. testa com "squid -k parse" numa cópia do squid.conf apontando para o candidato
+#   3. troca o arquivo em /etc/squid, faz "squid -k reconfigure" e confere se o Squid segue ativo
+#   4. se algo falhar, restaura o arquivo anterior e reconfigura de novo
+#   5. registra a versão no git de /etc/squid
+# O resultado vai para /var/lib/proxymanager-resultados/<id> (pasta do root, só leitura para o painel).
+# Nunca copia linhas do candidato para o resultado: só números de linha.
+
+set -uo pipefail
+umask 027
+
+FILA=/var/lib/proxymanager/aplicar
+RESULTADOS=/var/lib/proxymanager-resultados
+SQUID_DIR=/etc/squid
+PEDIDO="$FILA/pedido"
+MAX_BYTES=1048576
+
+id=""
+resultado() { # status mensagem [commit]
+    local dest="$RESULTADOS/${id:-sem-id}" tmp
+    tmp=$(mktemp "$RESULTADOS/.res.XXXXXX")
+    printf 'status=%s\nmensagem=%s\ncommit=%s\nem=%s\n' "$1" "$2" "${3:-}" "$(date '+%Y-%m-%d %H:%M:%S')" > "$tmp"
+    chgrp proxymanager "$tmp"; chmod 640 "$tmp"
+    mv -f "$tmp" "$dest"
+    logger -t proxymanager-aplicar "id=${id:-?} status=$1 $2"
+}
+trap 'rm -f "$PEDIDO"' EXIT
+
+install -d -o root -g proxymanager -m 750 "$RESULTADOS"
+find "$RESULTADOS" -type f -mtime +7 -delete 2>/dev/null || true
+
+[[ -f "$PEDIDO" && ! -L "$PEDIDO" ]] || exit 0
+
+# Pedido: só chaves conhecidas, sem eval
+tipo=""; usuario=""; mensagem=""
+while IFS='=' read -r k v; do
+    case "$k" in
+        id) id="$v" ;;
+        tipo) tipo="$v" ;;
+        usuario) usuario="$v" ;;
+        mensagem) mensagem="$v" ;;
+    esac
+done < <(head -c 4096 "$PEDIDO")
+
+if [[ ! "$id" =~ ^[a-f0-9]{16}$ ]]; then id=""; resultado erro "Pedido sem identificador válido."; exit 1; fi
+if [[ "$tipo" != "liberados" && "$tipo" != "filtrados" ]]; then resultado erro "Tipo de lista inválido."; exit 1; fi
+usuario=$(printf '%s' "$usuario" | tr -cd 'A-Za-z0-9@._+-' | cut -c1-120)
+mensagem=$(printf '%s' "$mensagem" | tr -d '\000-\037\177' | cut -c1-200)
+
+CANDIDATO="$FILA/$tipo.txt"
+if [[ ! -f "$CANDIDATO" || -L "$CANDIDATO" ]]; then resultado erro "Arquivo candidato ausente."; exit 1; fi
+if [[ $(stat -c %s "$CANDIDATO") -gt $MAX_BYTES ]]; then resultado erro "Arquivo candidato grande demais."; exit 1; fi
+
+trabalho=$(mktemp -d /run/proxymanager-aplicar.XXXXXX)
+trap 'rm -f "$PEDIDO"; rm -rf "$trabalho"' EXIT
+cp --no-dereference "$CANDIDATO" "$trabalho/novo.txt"
+
+# Validação linha a linha (comentários e linhas vazias são permitidos)
+if [[ "$tipo" == "liberados" ]]; then
+    # Um ou mais rótulos (TLDs de marca como .bradesco são válidos); amplitude é checada no painel
+    padrao='^\.?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$'
+else
+    padrao='^([0-9]{1,3}\.){3}[0-9]{1,3}(/([0-9]|[12][0-9]|3[0-2]))?$'
+fi
+n=0; entradas=0
+while IFS= read -r linha || [[ -n "$linha" ]]; do
+    n=$((n + 1))
+    [[ -z "$linha" || "$linha" == \#* ]] && continue
+    if [[ ! "$linha" =~ $padrao ]]; then
+        resultado erro "Linha $n do candidato em formato inválido."
+        exit 1
+    fi
+    entradas=$((entradas + 1))
+done < "$trabalho/novo.txt"
+if [[ $entradas -eq 0 ]]; then resultado erro "A lista não pode ficar vazia (bloquearia todos)."; exit 1; fi
+
+ATUAL="$SQUID_DIR/$tipo.txt"
+if cmp -s "$trabalho/novo.txt" "$ATUAL"; then
+    resultado ok "Nenhuma mudança: o arquivo já estava igual." "$(git -C "$SQUID_DIR" rev-parse --short HEAD 2>/dev/null)"
+    exit 0
+fi
+
+# Teste com o squid.conf real apontando para o candidato
+sed "s#\"$ATUAL\"#\"$trabalho/novo.txt\"#" "$SQUID_DIR/squid.conf" > "$trabalho/squid.conf"
+if ! grep -q "$trabalho/novo.txt" "$trabalho/squid.conf"; then resultado erro "squid.conf não referencia $ATUAL."; exit 1; fi
+saida=$(squid -k parse -f "$trabalho/squid.conf" 2>&1); rc=$?
+if [[ $rc -ne 0 ]] || grep -qE 'WARNING|ERROR|FATAL' <<< "$saida"; then
+    motivo=$(grep -E 'WARNING|ERROR|FATAL' <<< "$saida" | grep -v "empty ACL" | head -1 | sed 's/^[0-9/: ]*|[ ]*//' | tr -d "'" | cut -c1-160)
+    resultado erro "O Squid recusou a lista: ${motivo:-falha na validação}. Nada foi alterado."
+    exit 1
+fi
+
+# Troca atômica com cópia de segurança
+cp -p "$ATUAL" "$trabalho/anterior.txt"
+install -o root -g root -m 664 "$trabalho/novo.txt" "$ATUAL.novo"
+mv -f "$ATUAL.novo" "$ATUAL"
+
+reverter() {
+    install -o root -g root -m 664 "$trabalho/anterior.txt" "$ATUAL.novo" && mv -f "$ATUAL.novo" "$ATUAL"
+    squid -k reconfigure >/dev/null 2>&1 || systemctl restart squid
+}
+
+if ! squid -k reconfigure >/dev/null 2>&1; then
+    reverter
+    resultado erro "O Squid não aceitou a recarga; a versão anterior foi restaurada."
+    exit 1
+fi
+sleep 2
+if ! systemctl is-active --quiet squid || ! squid -k check >/dev/null 2>&1; then
+    reverter
+    resultado erro "O Squid parou após a recarga; a versão anterior foi restaurada."
+    exit 1
+fi
+
+git -C "$SQUID_DIR" add "$tipo.txt"
+git -C "$SQUID_DIR" -c user.name="Painel proxymanager" -c user.email="proxymanager@vhm-proxy" \
+    commit -q -m "painel: $tipo por ${usuario:-desconhecido}${mensagem:+: $mensagem}" || true
+commit=$(git -C "$SQUID_DIR" rev-parse --short HEAD 2>/dev/null)
+
+resultado ok "Lista aplicada e Squid recarregado." "$commit"

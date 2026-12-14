@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App;
 
 use App\Database\Database;
+use App\Listas\Aplicador;
+use App\Listas\Historico;
+use App\Listas\LiberadosRepository;
+use App\Listas\RedesRepository;
 use App\Painel\Auditoria;
 use App\Painel\UsuarioRepository;
 use App\Security\RateLimiter;
@@ -66,6 +70,40 @@ final class Services
     public function liberados(): ListaLiberados
     {
         return new ListaLiberados((string) $this->config->get('squid.liberados', '/etc/squid/liberados.txt'));
+    }
+
+    public function historico(): Historico
+    {
+        return new Historico($this->db());
+    }
+
+    public function liberadosRepo(): LiberadosRepository
+    {
+        return new LiberadosRepository($this->db(), $this->historico());
+    }
+
+    public function redes(): RedesRepository
+    {
+        return new RedesRepository($this->db(), $this->historico());
+    }
+
+    /** Caminhos das listas em uso pelo Squid. @return array<string, string> */
+    public function arquivosSquid(): array
+    {
+        return [
+            'liberados' => (string) $this->config->get('squid.liberados', '/etc/squid/liberados.txt'),
+            'filtrados' => (string) $this->config->get('squid.filtrados', '/etc/squid/filtrados.txt'),
+        ];
+    }
+
+    public function aplicador(): Aplicador
+    {
+        return new Aplicador(
+            $this->db(),
+            (string) $this->config->get('aplicar.fila', '/var/lib/proxymanager/aplicar'),
+            (string) $this->config->get('aplicar.resultados', '/var/lib/proxymanager-resultados'),
+            $this->arquivosSquid(),
+        );
     }
 
     public function view(): View
