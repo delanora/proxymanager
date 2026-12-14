@@ -1,0 +1,24 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "75f2a3d574130551414a7e41dd493476",
+    "packages": [],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": ">=8.4",
+        "ext-pdo_sqlite": "*",
+        "ext-mbstring": "*",
+        "ext-intl": "*",
+        "ext-posix": "*"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.6.0"
+}

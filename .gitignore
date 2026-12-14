@@ -1,0 +1,29 @@
+# Credenciais e configuração local (nunca versionar)
+.env
+.env.*
+config.local.php
+*.key
+
+# Dependências
+/vendor/
+composer.phar
+
+# Dados gerados em tempo de execução
+/storage/*
+!/storage/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+
+# Backups e temporários
+*.bkp
+*.bak
+*.old
+*.orig
+*.swp
+*~
+
+# IDE / SO
+.idea/
+.vscode/
+.DS_Store

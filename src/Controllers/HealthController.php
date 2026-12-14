@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Http\Response;
+
+/**
+ * Saúde da aplicação para o deploy e o monitoramento: 200 se banco e Squid estão ok, 503 caso contrário.
+ * Não expõe caminhos nem mensagens de erro.
+ */
+final class HealthController extends Controller
+{
+    public function index(): Response
+    {
+        $banco = false;
+        try {
+            $banco = $this->app->db()->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() !== false;
+        } catch (\Throwable $e) {
+            error_log('[proxymanager] health: banco indisponível: ' . $e->getMessage());
+        }
+
+        $squid = $this->app->squid()->rodando();
+        $ok = $banco && $squid;
+
+        return Response::json([
+            'status' => $ok ? 'ok' : 'falha',
+            'banco'  => $banco,
+            'squid'  => $squid,
+        ], $ok ? 200 : 503);
+    }
+}

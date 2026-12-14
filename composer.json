@@ -1,0 +1,25 @@
+{
+    "name": "embracore/proxymanager",
+    "description": "Painel de gerenciamento do proxy Squid (sites liberados e logs)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4",
+        "ext-pdo_sqlite": "*",
+        "ext-mbstring": "*",
+        "ext-intl": "*",
+        "ext-posix": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

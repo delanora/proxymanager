@@ -1,0 +1,117 @@
+# Roadmap: Painel de gerenciamento do proxy (vhm-proxy)
+
+Interface web para gerenciar a lista de sites liberados do Squid e consultar os logs de acesso.
+Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou decisão antes de executar.
+
+## Situação atual (levantada em 14/12/2026)
+
+| Item | Estado |
+|---|---|
+| Servidor | VM Debian 13 (trixie), 1 vCPU, 967 MB de RAM, **sem swap**, disco 16 GB (9% usado) |
+| Rede | `ens18` 192.168.5.140/24 (rede do cliente) e `embracore-vpn5` 172.16.130.87/17 (VPN Embracore) |
+| Squid | 6.13, porta 3128, sem cache em disco (`cache deny all`) |
+| Regra de acesso | Só a origem `filtrados.txt` (hoje `192.168.5.0/24`) navega, e só para `liberados.txt` (56 domínios em 8 grupos por comentário). Todo o resto é negado |
+| Log | `/var/log/squid/access.log`, formato nativo `squid` (data em epoch, IP, código, bytes, método, URL). HTTPS aparece só como `CONNECT dominio:443`, sem caminho. Sem usuário (não há autenticação no proxy) |
+| Rotação | logrotate diário, 90 dias, compactado; roda o SquidAnalyzer antes de rotacionar |
+| Relatórios | SquidAnalyzer (cron de hora em hora) em `http://<vpn>/squidreport`, Apache com Basic Auth e restrito a `172.16.128.0/17` |
+| Web | Apache 2 na porta 80 em **todas as interfaces**; a página padrão do Debian aparece para a rede do cliente |
+| Firewall | **Nenhum** (nftables vazio). SSH na porta 4502 aberto também para a rede do cliente |
+| Linguagens | Python 3.13 instalado; sem PHP |
+| Volume de log | ~850 linhas em 1h30 com 1 cliente ativo (192.168.5.142); 27% das requisições negadas |
+
+### Pontos de atenção encontrados
+
+1. **Sem firewall**: SSH e Apache aceitam conexões da rede do cliente. O painel não pode nascer assim.
+2. **Memória**: o Squid reserva 256 MB de `cache_mem` mesmo com `cache deny all`. Numa VM de 1 GB sem swap, isso é memória desperdiçada que o painel vai precisar.
+3. **Sobreposição de domínios**: o Squid reclama (e descarta) quando um domínio já está coberto por outro (ex.: `www.google.com` e `.google.com`). O painel precisa validar antes de gravar, senão um erro de digitação derruba o `reconfigure`.
+4. **Parte das negações é ruído do Windows** (`arc.msn.com`, `da.xboxservices.com`, `cdn.onenote.net`). Sem um jeito de ocultar esse ruído, a tela de negados perde utilidade.
+
+## Decisões propostas
+
+| Tema | Proposta | Motivo |
+|---|---|---|
+| Linguagem | **PHP 8.4 puro, sem framework**, mesma estrutura do captive-portal (`public/index.php` como único PHP, `src/`, `templates/`, `bin/`) | Mesmo padrão já mantido pela equipe; o PHP 8.4 é o nativo do Debian 13 (sem repositório sury) |
+| Servidor web | **Manter o Apache** com PHP-FPM | Já está instalado e serve o SquidAnalyzer; trocar por nginx não traz ganho aqui |
+| Banco | **SQLite** local (`/var/lib/proxy-painel/painel.db`) | Volume pequeno, uma VM só, sem serviço extra consumindo RAM |
+| Fonte da verdade da lista | **O banco**; `liberados.txt` passa a ser gerado | Permite guardar grupo, observação, quem incluiu e quando, além do histórico |
+| Aplicar mudanças | Utilitário root único (`/usr/local/sbin/proxy-aplicar`) chamado via `sudo` restrito | O PHP nunca roda como root nem escreve em `/etc/squid` |
+| Acesso ao painel | Só pela VPN (`172.16.128.0/17`), login próprio do painel | Mesmo critério já usado no `/squidreport` |
+| Visual | `docs/design.md` do captive-portal: tokens de cor, Inter, barra lateral de 240px, temas Claro/Escuro/Sistema (cookie), ícones `icone()` | Pedido do usuário; reaproveitar `admin.css`, `admin.js` e `helpers.php` |
+| Logs | Importador incremental para o SQLite (timer a cada 1 min), sem alterar o formato do log | Manter o formato `squid` não quebra o SquidAnalyzer |
+| SquidAnalyzer | Manter durante as fases 1 a 4; decidir na fase 5 | Evita ficar sem relatório enquanto o painel amadurece |
+
+## Fase 0: preparação e segurança da VM
+
+- [ ] Snapshot/backup da VM antes de começar **[confirmar]** como é feito o backup dessa VM (vzdump?)
+- [ ] Versionar `/etc/squid` (git local) antes de qualquer alteração
+- [ ] Ajustar fuso para `America/Sao_Paulo` **[confirmar]** fuso atual
+- [ ] Firewall nftables persistente: SSH (4502) e HTTP (80) só da VPN `172.16.128.0/17`; 3128 só da rede `192.168.5.0/24`
+- [ ] Remover a página padrão do Debian (`/var/www/html`) e definir `ServerName`
+- [ ] Squid: `cache_mem 8 MB` (ou similar) para liberar memória, validar com `squid -k parse`
+- [ ] Criar 512 MB de swap (arquivo) como margem de segurança
+- [ ] Instalar PHP 8.4 FPM (`php8.4-fpm php8.4-sqlite3 php8.4-mbstring php8.4-intl`) e Composer (só autoload)
+- [ ] Pool PHP-FPM dedicado (usuário `proxypainel` sem shell, `open_basedir`, funções de shell desativadas)
+- [ ] Repositório no Gitea (`felipe/proxy-painel`) e processo de deploy igual ao do captive (`bin/deploy.sh`: fast-forward, lint, testes, migrations, reload, `/health`)
+
+## Fase 1: base do painel
+
+- [ ] Esqueleto copiado do captive-portal: roteador, `View`, `Config`, `Env`, `helpers.php` (`icone()`, `e()`), CSRF
+- [ ] Layout com barra lateral: Início, Sites liberados, Redes autorizadas, Negados, Logs, Histórico, Configurações
+- [ ] `admin.css`/`admin.js` do captive com os mesmos tokens e alternador Claro/Escuro/Sistema
+- [ ] Login próprio (senha com `password_hash`), sessão com cookie `HttpOnly`/`SameSite=Strict`, limite de tentativas
+- [ ] Apache: só `public/` exposto, cabeçalhos de segurança (CSP, nosniff, DENY), `Require ip 172.16.128.0/17`
+- [ ] Endpoint `/health` (banco acessível, Squid rodando, última importação de log recente)
+
+## Fase 2: gerenciamento da lista de liberados
+
+- [ ] Migration: tabelas `grupos`, `dominios` (domínio, grupo, observação, ativo, criado_por, criado_em), `alteracoes`
+- [ ] Importar o `liberados.txt` atual, transformando os comentários (`# Governo`, `# Bancos e cooperativas`...) em grupos
+- [ ] Tela de sites: lista por grupo, busca, incluir, editar, desativar (sem apagar), observação por domínio
+- [ ] Validação antes de salvar:
+  - [ ] formato de domínio (minúsculas, sem `http://`, sem caminho, IDN convertido)
+  - [ ] duplicado e sobreposição (`www.google.com` x `.google.com`) com aviso claro de qual regra já cobre
+  - [ ] alerta para domínios amplos demais (`.com.br`, `.com`, `.net`)
+- [ ] Utilitário `proxy-aplicar` (root, via sudo só para ele):
+  - [ ] gera o arquivo candidato a partir do banco
+  - [ ] valida com `squid -k parse` usando o candidato
+  - [ ] troca atômica do arquivo, `squid -k reconfigure`, confere se o Squid continuou ativo
+  - [ ] se falhar, restaura o arquivo anterior e devolve o erro para a tela
+  - [ ] commit no git de `/etc/squid` com o autor da mudança
+- [ ] Mudanças ficam "pendentes" até clicar em **Aplicar**, mostrando o que entra e o que sai (diff)
+- [ ] Histórico: quem alterou, quando, o quê; botão para voltar a uma versão anterior
+- [ ] Tela de redes autorizadas (`filtrados.txt`) com a mesma validação (CIDR válido) e o mesmo fluxo de aplicar
+
+## Fase 3: logs
+
+- [ ] Importador incremental (`bin/console.php logs:importar`, timer systemd de 1 min):
+  - [ ] guarda inode e posição para continuar de onde parou e detectar a rotação
+  - [ ] extrai data, IP, código (`TCP_DENIED`, `TCP_TUNNEL`...), status HTTP, bytes, método, domínio, duração
+  - [ ] grava o domínio separado da URL (é por ele que se filtra e libera)
+- [ ] Tabela `acessos` com índices em data, IP, domínio e resultado; agregados por hora (`acessos_hora`) para os gráficos
+- [ ] Retenção: detalhe por 30 dias, agregados por 13 meses **[confirmar]** prazo de guarda exigido pelo cliente
+- [ ] Tela de logs: filtros por período, IP, domínio, liberado/negado; paginação; exportar CSV
+- [ ] "Ao vivo": últimas requisições atualizando a cada 5 s (lendo direto do fim do arquivo, sem esperar o importador)
+- [ ] Apelidos para IPs (ex.: `192.168.5.142` = "Recepção") **[confirmar]** se o cliente usa IP fixo ou DHCP com reserva; sem reserva o apelido não se sustenta
+
+## Fase 4: início e tela de negados
+
+- [ ] Início com indicadores do dia: requisições, % negadas, máquinas ativas, tráfego; estado do Squid
+- [ ] Gráfico de requisições por hora (liberadas x negadas) e top domínios/máquinas
+- [ ] **Tela de negados**: domínios bloqueados agrupados, com contagem, máquinas e último acesso
+  - [ ] botão **Liberar** que já abre o cadastro com o domínio preenchido e sugere a forma com ponto (`.dominio.com.br`)
+  - [ ] botão **Ignorar** para ruído conhecido (telemetria do Windows, Xbox, MSN), que some da lista mas continua no log
+- [ ] Alerta (e-mail ou Zabbix) se o Squid parar ou o importador ficar mais de 10 min sem rodar **[confirmar]** canal preferido
+
+## Fase 5: acabamento
+
+- [ ] Decidir sobre o SquidAnalyzer: manter como relatório complementar ou desativar se o painel cobrir o uso
+- [ ] Perfis: `admin` (altera e aplica) e `leitura` (só logs); avaliar acesso do próprio cliente **[confirmar]**
+- [ ] Testes automatizados: validação de domínios, parser do log, geração do arquivo
+- [ ] Documentação em `docs/` (operação, restauração, como incluir um site pela linha de comando em emergência)
+- [ ] Teste de restauração do backup da VM
+
+## Fora do escopo por ora
+
+- Inspeção de HTTPS (SSL bump): exigiria certificado instalado nas máquinas do cliente e traria risco jurídico e de quebra de bancos/certificado digital. O log seguirá mostrando só o domínio em HTTPS.
+- Autenticação de usuário no proxy: sem ela, o log identifica a máquina (IP), não a pessoa.
+- Gerenciar vários proxies num painel só: só faz sentido se houver outros clientes com o mesmo modelo **[confirmar]**.
