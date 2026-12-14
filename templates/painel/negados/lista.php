@@ -55,7 +55,7 @@ $maquinasTexto = static function (array $ips) use ($apelidos): string {
 </nav>
 <p class="suave resumo-lista"><?= e($periodo->descricao()) ?> · números são tentativas (requisições)</p>
 
-<?php foreach ($grupos as $g): ?>
+<?php foreach ($grupos as $g): $ehIp = filter_var($g['base'], FILTER_VALIDATE_IP) !== false; ?>
     <details class="painel bloco-grupo grupo-recolhivel">
         <summary class="painel-cabecalho">
             <span class="negado-titulo">
@@ -64,7 +64,9 @@ $maquinasTexto = static function (array $ips) use ($apelidos): string {
                 <span class="suave negado-resumo"><?= e(numero($g['requisicoes'])) ?> tentativa(s) · <?= e((string) count($g['enderecos'])) ?> endereço(s) · <?= e($maquinasTexto($g['maquinas'])) ?> · <?= e(date('d/m H:i', (int) $g['ultimo'])) ?></span>
             </span>
             <span class="negado-acoes">
-                <?php if ($podeEditar && $g['situacao'] !== 'liberado' && $g['situacao'] !== 'ignorado' && $g['base'] !== '(sem domínio)'): ?>
+                <?php if ($ehIp): ?>
+                    <span class="suave negado-resumo" title="A lista do Squid trabalha com nomes de domínio. Acesso direto por IP costuma ser de aplicativo ou atualização.">Acesso direto por IP</span>
+                <?php elseif ($podeEditar && $g['situacao'] !== 'liberado' && $g['situacao'] !== 'ignorado' && $g['base'] !== '(sem domínio)'): ?>
                     <a class="botao-confirmar botao-pequeno" href="/liberados/novo?dominio=<?= e(urlencode($g['base'])) ?>">Liberar</a>
                     <a class="botao-fantasma botao-pequeno" href="/negados/ignorar?<?= e(http_build_query(['dominio' => $g['base'], 'voltar' => $aqui])) ?>">Ignorar</a>
                 <?php endif; ?>
@@ -84,7 +86,7 @@ $maquinasTexto = static function (array $ips) use ($apelidos): string {
                         <td class="mono"><?= e(date('d/m H:i', (int) $e['ultimo'])) ?></td>
                         <td class="acoes">
                             <a class="link" href="/logs?<?= e(http_build_query(array_filter(['periodo' => $periodo->tipo === 'personalizado' ? '' : $periodo->tipo, 'dominio' => $e['dominio'], 'resultado' => 'negado', 'ip' => $ip]))) ?>">Ver máquinas</a>
-                            <?php if ($podeEditar && $e['situacao'] === 'pendente'): ?>
+                            <?php if ($podeEditar && $e['situacao'] === 'pendente' && !$ehIp): ?>
                                 <a class="link" href="/liberados/novo?<?= e(http_build_query(['dominio' => $e['dominio'], 'sub' => '0'])) ?>">Liberar só este</a>
                                 <a class="link" href="/negados/ignorar?<?= e(http_build_query(['dominio' => $e['dominio'], 'voltar' => $aqui])) ?>">Ignorar</a>
                             <?php endif; ?>
