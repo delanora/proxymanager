@@ -64,6 +64,8 @@ final class HistoricoController extends PainelController
         $motivo = "restaurado da aplicação #{$a['id']}";
         if ($a['lista'] === 'liberados') {
             $res = $this->app->liberadosRepo()->substituir(ArquivoLista::grupos((string) $a['conteudo']), $this->email(), $motivo);
+        } elseif ($a['lista'] === 'hosts') {
+            $res = $this->app->hosts()->substituirLiberados(ArquivoLista::grupos((string) $a['conteudo'], ''), $this->email(), $motivo);
         } else {
             $res = $this->app->redes()->substituir(ArquivoLista::entradas((string) $a['conteudo']), $this->email(), $motivo);
         }

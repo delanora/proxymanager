@@ -9,6 +9,7 @@ $itens = [
     'inicio'    => ['/', 'Início'],
     'liberados' => ['/liberados', 'Sites liberados'],
     'redes'     => ['/redes', 'Redes autorizadas'],
+    'hosts'     => ['/hosts', 'Hosts'],
     'negados'   => ['/negados', 'Negados'],
     'logs'      => ['/logs', 'Logs'],
     'historico' => ['/historico', 'Histórico'],

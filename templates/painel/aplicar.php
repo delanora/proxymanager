@@ -7,9 +7,11 @@
 /** @var bool $andamento */
 /** @var string $voltar */
 /** @var string $csrf */
-$fmt = static fn (string $v): string => $lista === 'liberados'
-    ? (str_starts_with($v, '.') ? ltrim($v, '.') . ' (com subdomínios)' : $v . ' (só este endereço)')
-    : $v;
+$fmt = static fn (string $v): string => match ($lista) {
+    'liberados' => str_starts_with($v, '.') ? ltrim($v, '.') . ' (com subdomínios)' : $v . ' (só este endereço)',
+    'hosts'     => str_replace(' ', ' · MAC ', $v),
+    default     => $v,
+};
 $vazio = $dif['entram'] === [] && $dif['saem'] === [];
 ?>
 <h1>Aplicar: <?= e(mb_strtolower($nome)) ?></h1>

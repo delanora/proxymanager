@@ -53,7 +53,7 @@ final class Aplicador
             throw new RuntimeException('Já existe uma aplicação em andamento. Aguarde alguns segundos.');
         }
         $entradas = ArquivoLista::entradas($conteudo);
-        if ($entradas === []) {
+        if ($entradas === [] && $lista !== 'hosts') {
             throw new RuntimeException('A lista não pode ficar vazia: isso bloquearia todos.');
         }
         $dif = ArquivoLista::diferenca($this->entradasEmUso($lista), $entradas);

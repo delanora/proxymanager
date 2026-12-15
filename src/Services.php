@@ -92,6 +92,16 @@ final class Services
         return new Ignorados($this->db(), $this->historico());
     }
 
+    public function hosts(): \App\Listas\HostsRepository
+    {
+        return new \App\Listas\HostsRepository($this->db(), $this->historico());
+    }
+
+    public function arp(): \App\Painel\Arp
+    {
+        return new \App\Painel\Arp();
+    }
+
     public function redes(): RedesRepository
     {
         return new RedesRepository($this->db(), $this->historico());
@@ -103,6 +113,7 @@ final class Services
         return [
             'liberados' => (string) $this->config->get('squid.liberados', '/etc/squid/liberados.txt'),
             'filtrados' => (string) $this->config->get('squid.filtrados', '/etc/squid/filtrados.txt'),
+            'hosts'     => (string) $this->config->get('squid.hosts', '/etc/squid/hosts-liberados.txt'),
         ];
     }
 

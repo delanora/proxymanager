@@ -18,6 +18,7 @@ return [
     'squid' => [
         'liberados'  => '/etc/squid/liberados.txt',
         'filtrados'  => '/etc/squid/filtrados.txt',
+        'hosts'      => '/etc/squid/hosts-liberados.txt',
         'pid_file'   => '/run/squid.pid',
         'access_log' => '/var/log/squid/access.log',
     ],

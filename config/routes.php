@@ -7,6 +7,7 @@ use App\Controllers\AuthController;
 use App\Controllers\ContaController;
 use App\Controllers\HealthController;
 use App\Controllers\HistoricoController;
+use App\Controllers\HostsController;
 use App\Controllers\InicioController;
 use App\Controllers\LiberadosController;
 use App\Controllers\LogsController;
@@ -74,3 +75,11 @@ $router->post('/usuarios/{id}', [UsuariosController::class, 'salvar']);
 $router->post('/usuarios/{id}/ativo', [UsuariosController::class, 'ativo']);
 $router->post('/usuarios/{id}/senha', [UsuariosController::class, 'senha']);
 $router->post('/usuarios/{id}/desbloquear', [UsuariosController::class, 'desbloquear']);
+
+// Hosts (nome por IP e modo Padrão/Liberado)
+$router->get('/hosts', [HostsController::class, 'index']);
+$router->get('/hosts/novo', [HostsController::class, 'novo']);
+$router->post('/hosts', [HostsController::class, 'criar']);
+$router->get('/hosts/{id}', [HostsController::class, 'editar']);
+$router->post('/hosts/{id}', [HostsController::class, 'salvar']);
+$router->post('/hosts/{id}/excluir', [HostsController::class, 'excluir']);

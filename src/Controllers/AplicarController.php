@@ -15,7 +15,8 @@ use App\Listas\Cidr;
  */
 final class AplicarController extends PainelController
 {
-    public const NOMES = ['liberados' => 'Sites liberados', 'filtrados' => 'Redes autorizadas'];
+    public const NOMES = ['liberados' => 'Sites liberados', 'filtrados' => 'Redes autorizadas', 'hosts' => 'Hosts liberados'];
+    private const TELAS = ['liberados' => 'liberados', 'filtrados' => 'redes', 'hosts' => 'hosts'];
 
     public function revisar(string $lista): Response
     {
@@ -39,7 +40,7 @@ final class AplicarController extends PainelController
         }
 
         return $this->render('painel/aplicar', [
-            'menu'         => $lista === 'liberados' ? 'liberados' : 'redes',
+            'menu'         => self::TELAS[$lista],
             'titulo'       => 'Aplicar ' . mb_strtolower(self::NOMES[$lista]),
             'lista'        => $lista,
             'nome'         => self::NOMES[$lista],
@@ -47,7 +48,7 @@ final class AplicarController extends PainelController
             'total'        => count($desejadas),
             'foraDoPainel' => $foraDoPainel,
             'andamento'    => $this->app->aplicador()->emAndamento(),
-            'voltar'       => $lista === 'liberados' ? '/liberados' : '/redes',
+            'voltar'       => '/' . self::TELAS[$lista],
         ]);
     }
 
@@ -67,7 +68,11 @@ final class AplicarController extends PainelController
             return Response::redirect("/aplicar/{$lista}");
         }
 
-        $estrutura = $lista === 'liberados' ? $this->app->liberadosRepo()->estrutura() : ['' => $desejadas];
+        $estrutura = match ($lista) {
+            'liberados' => $this->app->liberadosRepo()->estrutura(),
+            'hosts'     => $this->app->hosts()->estrutura(),
+            default     => ['' => $desejadas],
+        };
         $conteudo = ArquivoLista::gerar($estrutura, $this->email(), date('d/m/Y H:i'));
 
         try {
@@ -94,6 +99,9 @@ final class AplicarController extends PainelController
     {
         if ($lista === 'liberados') {
             return $this->app->liberadosRepo()->regrasAtivas();
+        }
+        if ($lista === 'hosts') {
+            return $this->app->hosts()->entradasLiberadas();
         }
         $r = $this->app->redes()->ativas();
         usort($r, [Cidr::class, 'comparar']);

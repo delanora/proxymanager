@@ -3,7 +3,7 @@
 # Instalado em /usr/local/sbin/proxymanager-aplicar
 #
 # O painel (usuário proxymanager, sem privilégios) deixa em /var/lib/proxymanager/aplicar/:
-#   <tipo>.txt  conteúdo candidato (tipo = liberados | filtrados)
+#   <tipo>.txt  conteúdo candidato (tipo = liberados | filtrados | hosts)
 #   pedido      linhas chave=valor: id, tipo, usuario, mensagem
 # Este script:
 #   1. valida o pedido e cada linha do candidato (sem confiar no painel)
@@ -13,6 +13,10 @@
 #   5. registra a versão no git de /etc/squid
 # O resultado vai para /var/lib/proxymanager-resultados/<id> (pasta do root, só leitura para o painel).
 # Nunca copia linhas do candidato para o resultado: só números de linha.
+#
+# Tipo "hosts": o candidato traz só dados ("IP MAC" por linha, hosts com acesso livre). Este script gera
+# a partir deles /etc/squid/hosts-liberados.conf (incluído no squid.conf), com uma regra por host que exige
+# o IP e o MAC juntos. O painel nunca envia sintaxe do Squid.
 
 set -uo pipefail
 umask 027
@@ -51,7 +55,7 @@ while IFS='=' read -r k v; do
 done < <(head -c 4096 "$PEDIDO")
 
 if [[ ! "$id" =~ ^[a-f0-9]{16}$ ]]; then id=""; resultado erro "Pedido sem identificador válido."; exit 1; fi
-if [[ "$tipo" != "liberados" && "$tipo" != "filtrados" ]]; then resultado erro "Tipo de lista inválido."; exit 1; fi
+if [[ "$tipo" != "liberados" && "$tipo" != "filtrados" && "$tipo" != "hosts" ]]; then resultado erro "Tipo de lista inválido."; exit 1; fi
 usuario=$(printf '%s' "$usuario" | tr -cd 'A-Za-z0-9@._+-' | cut -c1-120)
 mensagem=$(printf '%s' "$mensagem" | tr -d '\000-\037\177' | cut -c1-200)
 
@@ -67,6 +71,9 @@ cp --no-dereference "$CANDIDATO" "$trabalho/novo.txt"
 if [[ "$tipo" == "liberados" ]]; then
     # Um ou mais rótulos (TLDs de marca como .bradesco são válidos); amplitude é checada no painel
     padrao='^\.?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$'
+elif [[ "$tipo" == "hosts" ]]; then
+    # IP de uma máquina e MAC em minúsculas com dois-pontos
+    padrao='^(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3} [0-9a-f]{2}(:[0-9a-f]{2}){5}$'
 else
     padrao='^([0-9]{1,3}\.){3}[0-9]{1,3}(/([0-9]|[12][0-9]|3[0-2]))?$'
 fi
@@ -80,17 +87,37 @@ while IFS= read -r linha || [[ -n "$linha" ]]; do
     fi
     entradas=$((entradas + 1))
 done < "$trabalho/novo.txt"
-if [[ $entradas -eq 0 ]]; then resultado erro "A lista não pode ficar vazia (bloquearia todos)."; exit 1; fi
+if [[ $entradas -eq 0 && "$tipo" != "hosts" ]]; then resultado erro "A lista não pode ficar vazia (bloquearia todos)."; exit 1; fi
 
 ATUAL="$SQUID_DIR/$tipo.txt"
+GERADO=""
+if [[ "$tipo" == "hosts" ]]; then
+    ATUAL="$SQUID_DIR/hosts-liberados.txt"
+    GERADO="$SQUID_DIR/hosts-liberados.conf"
+    {
+        echo "# Gerado pelo proxymanager-aplicar a partir de hosts-liberados.txt. Não edite à mão."
+        k=0
+        while IFS= read -r linha || [[ -n "$linha" ]]; do
+            [[ -z "$linha" || "$linha" == \#* ]] && continue
+            k=$((k + 1))
+            ip=${linha% *}; mac=${linha#* }
+            printf 'acl pm_host_%d_ip src %s\nacl pm_host_%d_mac arp %s\nhttp_access allow pm_host_%d_ip pm_host_%d_mac\n' "$k" "$ip" "$k" "$mac" "$k" "$k"
+        done < "$trabalho/novo.txt"
+    } > "$trabalho/novo.conf"
+fi
 if cmp -s "$trabalho/novo.txt" "$ATUAL"; then
     resultado ok "Nenhuma mudança: o arquivo já estava igual." "$(git -C "$SQUID_DIR" rev-parse --short HEAD 2>/dev/null)"
     exit 0
 fi
 
 # Teste com o squid.conf real apontando para o candidato
-sed "s#\"$ATUAL\"#\"$trabalho/novo.txt\"#" "$SQUID_DIR/squid.conf" > "$trabalho/squid.conf"
-if ! grep -q "$trabalho/novo.txt" "$trabalho/squid.conf"; then resultado erro "squid.conf não referencia $ATUAL."; exit 1; fi
+if [[ -n "$GERADO" ]]; then
+    sed "s#^include $GERADO\$#include $trabalho/novo.conf#" "$SQUID_DIR/squid.conf" > "$trabalho/squid.conf"
+    if ! grep -q "^include $trabalho/novo.conf$" "$trabalho/squid.conf"; then resultado erro "squid.conf não inclui $GERADO."; exit 1; fi
+else
+    sed "s#\"$ATUAL\"#\"$trabalho/novo.txt\"#" "$SQUID_DIR/squid.conf" > "$trabalho/squid.conf"
+    if ! grep -q "$trabalho/novo.txt" "$trabalho/squid.conf"; then resultado erro "squid.conf não referencia $ATUAL."; exit 1; fi
+fi
 saida=$(squid -k parse -f "$trabalho/squid.conf" 2>&1); rc=$?
 if [[ $rc -ne 0 ]] || grep -qE 'WARNING|ERROR|FATAL' <<< "$saida"; then
     motivo=$(grep -E 'WARNING|ERROR|FATAL' <<< "$saida" | grep -v "empty ACL" | head -1 | sed 's/^[0-9/: ]*|[ ]*//' | tr -d "'" | cut -c1-160)
@@ -100,11 +127,19 @@ fi
 
 # Troca atômica com cópia de segurança
 cp -p "$ATUAL" "$trabalho/anterior.txt"
+[[ -n "$GERADO" ]] && cp -p "$GERADO" "$trabalho/anterior.conf"
 install -o root -g root -m 664 "$trabalho/novo.txt" "$ATUAL.novo"
 mv -f "$ATUAL.novo" "$ATUAL"
+if [[ -n "$GERADO" ]]; then
+    install -o root -g root -m 644 "$trabalho/novo.conf" "$GERADO.novo"
+    mv -f "$GERADO.novo" "$GERADO"
+fi
 
 reverter() {
     install -o root -g root -m 664 "$trabalho/anterior.txt" "$ATUAL.novo" && mv -f "$ATUAL.novo" "$ATUAL"
+    if [[ -n "$GERADO" ]]; then
+        install -o root -g root -m 644 "$trabalho/anterior.conf" "$GERADO.novo" && mv -f "$GERADO.novo" "$GERADO"
+    fi
     squid -k reconfigure >/dev/null 2>&1 || systemctl restart squid
 }
 
@@ -120,7 +155,7 @@ if ! systemctl is-active --quiet squid || ! squid -k check >/dev/null 2>&1; then
     exit 1
 fi
 
-git -C "$SQUID_DIR" add "$tipo.txt"
+git -C "$SQUID_DIR" add "$(basename "$ATUAL")" ${GERADO:+"$(basename "$GERADO")"}
 git -C "$SQUID_DIR" -c user.name="Painel proxymanager" -c user.email="proxymanager@vhm-proxy" \
     commit -q -m "painel: $tipo por ${usuario:-desconhecido}${mensagem:+: $mensagem}" || true
 commit=$(git -C "$SQUID_DIR" rev-parse --short HEAD 2>/dev/null)
