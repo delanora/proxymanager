@@ -10,12 +10,13 @@ declare(strict_types=1);
  *   runuser -u proxymanager -- php bin/console.php <comando>
  *
  *   migrate
- *   usuario:criar --email=... --nome="..." [--perfil=admin|gerente|leitura]
+ *   usuario:criar --usuario=... --nome="..." [--perfil=admin|gerente|leitura]
+ *        O login pode ser um nome (joao.silva) ou um e-mail; --email=... também é aceito.
  *        Gera uma senha provisória (exibida uma única vez); a troca é exigida no primeiro acesso.
  *   usuario:listar
- *   usuario:redefinir-senha <email>     nova senha provisória, troca exigida no próximo acesso
- *   usuario:desbloquear <email>
- *   usuario:ativar <email> | usuario:desativar <email>
+ *   usuario:redefinir-senha <login>     nova senha provisória, troca exigida no próximo acesso
+ *   usuario:desbloquear <login>
+ *   usuario:ativar <login> | usuario:desativar <login>
  *   logs:importar [--silencioso]
  *        Importa as linhas novas do access.log (roda a cada minuto pelo proxymanager-logs.timer).
  *   listas:importar [--forcar]
@@ -74,7 +75,7 @@ try {
             break;
 
         case 'usuario:criar':
-            $email = $args['email'] ?? $fail('--email obrigatório');
+            $email = $args['usuario'] ?? $args['email'] ?? $fail('--usuario obrigatório');
             $nome = $args['nome'] ?? $fail('--nome obrigatório');
             $perfil = $args['perfil'] ?? 'admin';
             $senha = UsuarioRepository::senhaProvisoria(mb_strtolower(trim($email)));
@@ -98,7 +99,7 @@ try {
             break;
 
         case 'usuario:redefinir-senha':
-            $u = $usuarioPorEmail($pos[0] ?? $fail('informe o e-mail'));
+            $u = $usuarioPorEmail($pos[0] ?? $fail('informe o usuário'));
             $senha = UsuarioRepository::senhaProvisoria((string) $u['email']);
             $app->usuarios()->setSenha((int) $u['id'], $senha, true);
             $registrar('senha_redefinida', (int) $u['id'], (string) $u['email']);
@@ -106,7 +107,7 @@ try {
             break;
 
         case 'usuario:desbloquear':
-            $u = $usuarioPorEmail($pos[0] ?? $fail('informe o e-mail'));
+            $u = $usuarioPorEmail($pos[0] ?? $fail('informe o usuário'));
             $app->usuarios()->desbloquear((int) $u['id']);
             $registrar('usuario_desbloqueado', (int) $u['id'], (string) $u['email']);
             echo "Desbloqueado.\n";
@@ -114,7 +115,7 @@ try {
 
         case 'usuario:ativar':
         case 'usuario:desativar':
-            $u = $usuarioPorEmail($pos[0] ?? $fail('informe o e-mail'));
+            $u = $usuarioPorEmail($pos[0] ?? $fail('informe o usuário'));
             $ativo = $cmd === 'usuario:ativar';
             $app->usuarios()->setAtivo((int) $u['id'], $ativo);
             $registrar($ativo ? 'usuario_ativado' : 'usuario_desativado', (int) $u['id'], (string) $u['email']);

@@ -10,6 +10,9 @@ use PDO;
  * Usuários do painel. Perfis: 'admin' (tudo), 'gerente' (sites, hosts e ruído; sem auditoria, usuários
  * nem redes autorizadas) e 'leitura' (só consulta).
  *
+ * Login: um nome de usuário (ex.: joao.silva) ou um e-mail. Fica na coluna "email" (nome histórico), única e
+ * em minúsculas.
+ *
  * Regra de segurança: sempre sobra ao menos um admin ativo (não dá para desativar nem rebaixar o último).
  */
 final class UsuarioRepository
@@ -52,8 +55,8 @@ final class UsuarioRepository
     public function create(string $nome, string $email, string $senha, string $perfil, bool $trocarSenha): int
     {
         $email = self::normalizarEmail($email);
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new \InvalidArgumentException('E-mail inválido.');
+        if (!self::loginValido($email)) {
+            throw new \InvalidArgumentException('Usuário inválido. Use de 3 a 32 letras sem acento, números, ponto, hífen ou sublinhado (ex.: joao.silva), ou um e-mail.');
         }
         if (trim($nome) === '') {
             throw new \InvalidArgumentException('Informe o nome.');
@@ -62,7 +65,7 @@ final class UsuarioRepository
             throw new \InvalidArgumentException('Perfil inválido.');
         }
         if ($this->findByEmail($email) !== null) {
-            throw new \InvalidArgumentException('Já existe um usuário com esse e-mail.');
+            throw new \InvalidArgumentException('Já existe um usuário com esse login.');
         }
         self::assertSenha($senha, $email);
 
@@ -170,6 +173,14 @@ final class UsuarioRepository
         return password_hash($senha, PASSWORD_ARGON2ID);
     }
 
+    /** Nome de usuário (3 a 32: a-z, 0-9, ponto, hífen, sublinhado; começa com letra ou número) ou e-mail. */
+    public static function loginValido(string $login): bool
+    {
+        return str_contains($login, '@')
+            ? filter_var($login, FILTER_VALIDATE_EMAIL) !== false
+            : preg_match('/^[a-z0-9][a-z0-9._-]{2,31}$/D', $login) === 1;
+    }
+
     public static function assertSenha(string $senha, string $email): void
     {
         if (mb_strlen($senha) < self::SENHA_MIN) {
@@ -178,9 +189,9 @@ final class UsuarioRepository
         if (mb_strlen($senha) > 200) {
             throw new \InvalidArgumentException('Senha longa demais.');
         }
-        $local = mb_strtolower((string) strstr($email, '@', true));
+        $local = mb_strtolower(str_contains($email, '@') ? (string) strstr($email, '@', true) : trim($email));
         if ($local !== '' && str_contains(mb_strtolower($senha), $local)) {
-            throw new \InvalidArgumentException('A senha não pode conter o e-mail.');
+            throw new \InvalidArgumentException('A senha não pode conter o usuário.');
         }
         if (count(array_unique(mb_str_split($senha))) < 5) {
             throw new \InvalidArgumentException('A senha é repetitiva demais.');

@@ -13,10 +13,10 @@ $novo = $dados['id'] === null;
     <label for="nome">Nome</label>
     <input id="nome" name="nome" maxlength="120" value="<?= e((string) $dados['nome']) ?>" required<?= $novo ? ' autofocus' : '' ?>>
 
-    <label for="email">E-mail</label>
+    <label for="email">Usuário</label>
     <?php if ($novo): ?>
-        <input id="email" name="email" type="email" maxlength="190" value="<?= e((string) $dados['email']) ?>" autocomplete="off" required>
-        <p class="ajuda">É o login. Não dá para trocar depois.</p>
+        <input id="email" name="email" class="mono" maxlength="190" value="<?= e((string) $dados['email']) ?>" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <p class="ajuda">É o login: um nome (ex.: joao.silva) ou um e-mail. Não dá para trocar depois.</p>
     <?php else: ?>
         <input id="email" class="mono" value="<?= e((string) $dados['email']) ?>" disabled>
     <?php endif; ?>

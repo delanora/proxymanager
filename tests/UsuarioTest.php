@@ -116,3 +116,23 @@ $t->test('usuário: perfil gerente aceito e não conta como admin', function (T 
     } catch (InvalidArgumentException) {
     }
 });
+
+$t->test('usuário: login por nome de usuário (sem e-mail)', function (T $t): void {
+    $repo = new UsuarioRepository(banco_de_teste());
+    $id = $repo->create('Recepção', ' Recepcao.01 ', 'cavalo-bateria-grampo', 'leitura', false);
+    $t->eq($id, (int) $repo->findByEmail('RECEPCAO.01')['id']);
+    foreach (['ab', '.joao', 'joão', 'joao silva', 'joao@', str_repeat('a', 33)] as $ruim) {
+        try {
+            $repo->create('X', $ruim, 'cavalo-bateria-grampo', 'leitura', false);
+            $t->true(false, "aceitou login inválido: {$ruim}");
+        } catch (InvalidArgumentException) {
+        }
+    }
+    try {
+        UsuarioRepository::assertSenha('maria.souza-2026', 'maria.souza');
+        $t->true(false, 'aceitou senha com o usuário');
+    } catch (InvalidArgumentException) {
+    }
+    $t->true(UsuarioRepository::loginValido('suporte@exemplo.com'));
+    $t->true(!UsuarioRepository::loginValido('suporte@exemplo'));
+});

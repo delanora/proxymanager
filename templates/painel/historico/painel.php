@@ -11,7 +11,7 @@ use App\Painel\Auditoria;
 $url = static fn (array $extra = []): string => '/historico?' . http_build_query(array_filter($extra + $f + ['aba' => 'painel'], static fn ($v): bool => $v !== '' && $v !== null));
 $nomesListas = App\Controllers\AplicarController::NOMES;
 $situacoes = ['ok' => 'aplicada', 'erro' => 'recusada', 'pendente' => 'em andamento'];
-$motivos = ['senha' => 'senha errada', 'inativo' => 'usuário desativado', 'inexistente' => 'e-mail não cadastrado'];
+$motivos = ['senha' => 'senha errada', 'inativo' => 'usuário desativado', 'inexistente' => 'usuário não cadastrado'];
 $chaves = ['perfil' => 'perfil', 'de' => 'de', 'para' => 'para', 'nome' => 'nome', 'modo' => 'modo', 'mac' => 'MAC', 'aplicacao' => 'aplicação',
     'status' => 'situação', 'entram' => 'entram', 'saem' => 'saem', 'apelido' => 'nome', 'motivo' => 'motivo', 'regra' => 'regra'];
 $detalhe = static function (array $r) use ($motivos, $chaves, $situacoes): string {
@@ -69,7 +69,7 @@ $detalhe = static function (array $r) use ($motivos, $chaves, $situacoes): strin
     <div class="botoes"><button type="submit" class="botao"><?= icone('busca') ?><span>Filtrar</span></button></div>
 </form>
 
-<p class="suave resumo-lista"><?= e($periodo->descricao()) ?> · <?= e(numero($total)) ?> registro(s). A pessoa de uma tentativa recusada é o e-mail digitado, que pode nem existir no painel.</p>
+<p class="suave resumo-lista"><?= e($periodo->descricao()) ?> · <?= e(numero($total)) ?> registro(s). A pessoa de uma tentativa recusada é o login digitado, que pode nem existir no painel.</p>
 
 <section class="painel">
     <div class="tabela-interna">

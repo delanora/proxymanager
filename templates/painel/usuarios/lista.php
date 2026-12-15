@@ -15,7 +15,7 @@ $rotuloPerfil = UsuarioRepository::ROTULOS;
 <section class="painel">
     <div class="tabela-interna">
         <table>
-            <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead>
+            <thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($usuarios as $u): ?>
                 <?php

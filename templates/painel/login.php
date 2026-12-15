@@ -11,8 +11,8 @@
     <?php endif; ?>
     <form method="post" action="/login">
         <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
-        <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" autocomplete="username" value="<?= e($email) ?>" required autofocus>
+        <label for="email">Usuário ou e-mail</label>
+        <input id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="190" value="<?= e($email) ?>" required autofocus>
         <label for="senha">Senha</label>
         <input id="senha" name="senha" type="password" autocomplete="current-password" required>
         <button type="submit" class="botao">Entrar</button>

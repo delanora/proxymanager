@@ -32,11 +32,13 @@ Pela linha de comando (sempre como `proxymanager`, nunca como root):
 ```bash
 cd /var/www/proxymanager
 runuser -u proxymanager -- php bin/console.php usuario:listar
-runuser -u proxymanager -- php bin/console.php usuario:criar --email=fulano@embracore.com.br --nome="Fulano" --perfil=admin
-runuser -u proxymanager -- php bin/console.php usuario:redefinir-senha fulano@embracore.com.br
-runuser -u proxymanager -- php bin/console.php usuario:desbloquear fulano@embracore.com.br
-runuser -u proxymanager -- php bin/console.php usuario:ativar fulano@embracore.com.br
+runuser -u proxymanager -- php bin/console.php usuario:criar --usuario=fulano --nome="Fulano" --perfil=admin
+runuser -u proxymanager -- php bin/console.php usuario:redefinir-senha fulano
+runuser -u proxymanager -- php bin/console.php usuario:desbloquear fulano
+runuser -u proxymanager -- php bin/console.php usuario:ativar fulano
 ```
+
+O login pode ser um nome de usuário (`fulano`, `joao.silva`) ou um e-mail.
 
 O console é a saída quando ninguém consegue entrar no painel (por exemplo, o único administrador esqueceu a senha).
 
