@@ -16,7 +16,7 @@ $novo = $dados['id'] === null;
     <label for="email">E-mail</label>
     <?php if ($novo): ?>
         <input id="email" name="email" type="email" maxlength="190" value="<?= e((string) $dados['email']) ?>" autocomplete="off" required>
-        <p class="ajuda">É o login. Não dá para trocar depois.</p>
+        <p class="ajuda">É o login e não pode ser trocado depois.</p>
     <?php else: ?>
         <input id="email" class="mono" value="<?= e((string) $dados['email']) ?>" disabled>
     <?php endif; ?>
@@ -26,11 +26,7 @@ $novo = $dados['id'] === null;
         <option value="leitura"<?= $dados['perfil'] === 'leitura' ? ' selected' : '' ?>>Só consulta</option>
         <option value="admin"<?= $dados['perfil'] === 'admin' ? ' selected' : '' ?>>Administrador</option>
     </select>
-    <p class="ajuda"><?= $proprio ? 'Você não pode mudar o próprio perfil.' : 'Só consulta vê listas, negados, logs e auditoria, sem alterar nada.' ?></p>
-
-    <?php if ($novo): ?>
-        <p class="ajuda">Ao salvar, o painel gera uma senha provisória e mostra uma única vez. A pessoa troca a senha no primeiro acesso.</p>
-    <?php endif; ?>
+    <p class="ajuda"><?= $proprio ? 'Você não pode mudar o próprio perfil.' : ($novo ? 'Só consulta vê tudo sem alterar. Ao salvar, o painel mostra a senha provisória.' : 'Só consulta vê tudo, sem alterar nada.') ?></p>
 
     <div class="botoes">
         <button type="submit" class="botao"><?= $novo ? 'Criar usuário' : 'Salvar' ?></button>
