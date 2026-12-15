@@ -94,8 +94,8 @@ $pctNegadas = $uteis > 0 ? (int) round($totais['negadas'] * 100 / $uteis) : 0;
                         <td class="num"><?= e(numero($g['requisicoes'])) ?></td>
                         <td class="num"><?= e((string) count($g['maquinas'])) ?></td>
                         <td class="acoes"><?php if ($podeEditar && $g['base'] !== '(sem domínio)' && filter_var($g['base'], FILTER_VALIDATE_IP) === false): ?>
-                            <a class="link" href="/liberados/novo?dominio=<?= e(urlencode($g['base'])) ?>">Liberar</a>
-                            <a class="link" href="/negados/ignorar?<?= e(http_build_query(['dominio' => $g['base'], 'voltar' => '/negados?periodo=hoje'])) ?>">Ignorar</a>
+                            <a class="botao-confirmar botao-pequeno" href="/liberados/novo?dominio=<?= e(urlencode($g['base'])) ?>">Liberar</a>
+                            <a class="botao-fantasma botao-pequeno" href="/negados/ignorar?<?= e(http_build_query(['dominio' => $g['base'], 'voltar' => '/negados?periodo=hoje'])) ?>">Ignorar</a>
                         <?php endif; ?></td>
                     </tr>
                 <?php endforeach; ?>
