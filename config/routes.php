@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AplicarController;
 use App\Controllers\AuthController;
+use App\Controllers\ConfiguracoesController;
 use App\Controllers\ContaController;
 use App\Controllers\HealthController;
 use App\Controllers\HistoricoController;
@@ -24,6 +25,8 @@ $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
 
 $router->get('/', [InicioController::class, 'index']);
+
+$router->get('/configuracoes', [ConfiguracoesController::class, 'index']);
 
 $router->get('/conta/senha', [ContaController::class, 'senhaForm']);
 $router->post('/conta/senha', [ContaController::class, 'senha']);

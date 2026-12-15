@@ -48,7 +48,7 @@ $vazio = $dif['entram'] === [] && $dif['saem'] === [];
 
     <form method="post" action="/aplicar/<?= e($lista) ?>" class="formulario formulario-aplicar">
         <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
-        <label for="mensagem">Motivo <span class="suave">(opcional, fica no histórico)</span></label>
+        <label for="mensagem">Motivo <span class="suave">(opcional, fica na auditoria)</span></label>
         <input id="mensagem" name="mensagem" maxlength="200" placeholder="Ex.: liberação pedida pelo financeiro">
         <p class="ajuda">Depois de aplicar, o proxy passa a ter <?= e((string) $total) ?> entradas. A recarga leva poucos segundos e não derruba a navegação.</p>
         <div class="botoes">

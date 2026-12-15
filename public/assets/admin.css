@@ -147,6 +147,12 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 }
 .conta-nome { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-rodape form { margin: 0; }
+.menu-config {
+    display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 8px;
+    color: var(--texto-2); text-decoration: none; font-weight: 500;
+}
+.menu-config:hover { background: var(--superficie-2); color: var(--texto); }
+.menu-config.ativo { background: var(--acao-suave); color: var(--acao-suave-texto); font-weight: 600; }
 .menu-sair {
     display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; padding: 0 12px;
     border: 0; border-radius: 8px; background: transparent; color: var(--texto-2); font: 500 14px var(--fonte); cursor: pointer;
@@ -409,7 +415,7 @@ td.quebra { white-space: normal; }
     .menu { order: 3; flex: 1 0 100%; display: flex; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
     .menu a { height: 40px; white-space: nowrap; flex: none; }
     .menu-rodape { margin: 0 0 0 auto; padding: 0; border: 0; display: flex; align-items: center; gap: 4px; }
-    .conta-nome, .menu-sair span { display: none; }
+    .menu-config span, .menu-sair span { display: none; }
     .seletor-tema { width: 120px; }
     .conteudo { padding: 24px 16px 48px; }
     .layout-edicao { grid-template-columns: minmax(0, 1fr); }
@@ -521,3 +527,18 @@ tr.linha-inativa td { color: var(--texto-3); }
 
 /* Senha provisória (tela de usuários) */
 .senha-provisoria { font-size: 18px; letter-spacing: 0.04em; }
+
+/* Configurações */
+.trilha { margin: -8px 0 12px; font-size: 13px; }
+.trilha a { display: inline-flex; align-items: center; gap: 4px; color: var(--texto-3); text-decoration: none; }
+.trilha a:hover { color: var(--acao-texto); }
+.cartoes-config { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.cartao-config { display: flex; align-items: center; gap: 14px; padding: 18px; color: var(--texto); text-decoration: none; }
+.cartao-config:hover { border-color: var(--acao); }
+.cartao-config-icone {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 10px; background: var(--acao-suave); color: var(--acao-suave-texto);
+}
+.cartao-config-texto { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.cartao-config-texto .suave { font-size: 13px; }
+.cartao-config-seta { color: var(--texto-3); flex: none; }

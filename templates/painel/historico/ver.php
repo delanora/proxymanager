@@ -9,7 +9,7 @@ $aviso = ['ok' => 'aviso-ok', 'erro' => 'aviso-erro', 'pendente' => 'aviso-aviso
 ?>
 <div class="titulo-acoes">
     <h1>Aplicação #<?= e((string) $a['id']) ?> <span class="suave">· <?= e($nome) ?></span></h1>
-    <a class="botao-fantasma" href="/historico">Voltar ao histórico</a>
+    <a class="botao-fantasma" href="/historico">Voltar à auditoria</a>
 </div>
 
 <div class="aviso <?= e($aviso) ?>" role="status"><?= icone($a['status'] === 'ok' ? 'ok' : 'alerta') ?><span>

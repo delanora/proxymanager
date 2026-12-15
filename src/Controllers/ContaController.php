@@ -18,6 +18,7 @@ final class ContaController extends PainelController
         return $this->render('painel/conta_senha', [
             'obrigatoria' => (bool) (int) $this->user['trocar_senha'],
             'titulo'      => 'Trocar senha',
+            'menu'        => 'conta',
         ]);
     }
 
@@ -51,6 +52,6 @@ final class ContaController extends PainelController
             }
         }
 
-        return $this->render('painel/conta_senha', ['obrigatoria' => $obrigatoria, 'erro' => $erro, 'titulo' => 'Trocar senha'], 422);
+        return $this->render('painel/conta_senha', ['obrigatoria' => $obrigatoria, 'erro' => $erro, 'titulo' => 'Trocar senha', 'menu' => 'conta'], 422);
     }
 }

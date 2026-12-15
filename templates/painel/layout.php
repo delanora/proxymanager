@@ -8,15 +8,13 @@
 $itens = [
     'inicio'    => ['/', 'Início'],
     'liberados' => ['/liberados', 'Sites liberados'],
-    'redes'     => ['/redes', 'Redes autorizadas'],
     'hosts'     => ['/hosts', 'Hosts'],
     'negados'   => ['/negados', 'Negados'],
     'logs'      => ['/logs', 'Logs'],
-    'historico' => ['/historico', 'Histórico'],
 ];
-if (!empty($podeEditar)) {
-    $itens['usuarios'] = ['/usuarios', 'Usuários'];
-}
+// Telas que ficam dentro de Configurações (canto inferior esquerdo)
+$telasConfig = ['configuracoes', 'conta', 'usuarios', 'redes', 'historico'];
+$emConfig = in_array($menu, $telasConfig, true);
 $tema = tema_painel();
 $assets = dirname(__DIR__, 2) . '/public/assets'; // ?v= muda a cada deploy que altera o arquivo
 $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' => 'senha'];
@@ -53,9 +51,8 @@ $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' =>
                 <button type="button" data-tema-opcao="escuro" title="Tema escuro" aria-pressed="<?= $tema === 'escuro' ? 'true' : 'false' ?>"><?= icone('lua', 16) ?><span class="sr">Escuro</span></button>
                 <button type="button" data-tema-opcao="sistema" title="Seguir o sistema" aria-pressed="<?= $tema === null ? 'true' : 'false' ?>"><?= icone('sistema', 16) ?><span class="sr">Sistema</span></button>
             </div>
-            <a class="conta-link" href="/conta/senha" title="Trocar senha">
-                <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string) $usuario['nome'], 0, 1))) ?></span>
-                <span class="conta-nome"><?= e($usuario['nome']) ?></span>
+            <a class="menu-config<?= $emConfig ? ' ativo' : '' ?>" href="/configuracoes"<?= $menu === 'configuracoes' ? ' aria-current="page"' : '' ?>>
+                <?= icone('configuracoes') ?><span>Configurações</span>
             </a>
             <form method="post" action="/logout">
                 <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
@@ -68,6 +65,9 @@ $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' =>
         <?php foreach ($flash as $f): ?>
             <div class="aviso aviso-<?= e($f['tipo']) ?>" role="status"><?= icone($iconeFlash[$f['tipo']] ?? 'alerta') ?><span><?= e($f['msg']) ?></span></div>
         <?php endforeach; ?>
+        <?php if ($usuario && $emConfig && $menu !== 'configuracoes'): ?>
+            <nav class="trilha" aria-label="Você está em"><a href="/configuracoes"><?= icone('anterior', 16) ?><span>Configurações</span></a></nav>
+        <?php endif; ?>
         <?= $content ?>
     </main>
 </body>

@@ -10,7 +10,7 @@ $acoes = [
     'ignorado' => 'Marcado como ruído', 'deixou_de_ignorar' => 'Deixou de ser ruído',
 ];
 ?>
-<h1>Histórico</h1>
+<h1>Auditoria</h1>
 <form method="get" action="/historico" class="filtros">
     <label>Lista
         <select name="lista" data-enviar-ao-mudar>

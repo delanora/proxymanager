@@ -23,7 +23,7 @@ final class HistoricoController extends PainelController
 
         return $this->render('painel/historico/lista', [
             'menu'       => 'historico',
-            'titulo'     => 'Histórico',
+            'titulo'     => 'Auditoria',
             'lista'      => $lista,
             'nomes'      => AplicarController::NOMES,
             'aplicacoes' => $h->aplicacoes($lista, 50),

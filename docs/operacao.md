@@ -13,13 +13,13 @@ Guia do dia a dia para o suporte. Instalação e deploy estão no [README](../RE
 | Perfil | Pode |
 |---|---|
 | Administrador | incluir e desativar sites e redes, aplicar no proxy, restaurar versões, marcar ruído, apelidar máquinas, cadastrar usuários |
-| Só consulta | ver tudo (início, listas, negados, logs, histórico), sem alterar nada |
+| Só consulta | ver tudo (início, listas, negados, logs, auditoria), sem alterar nada |
 
 O painel não deixa desativar nem rebaixar o último administrador ativo, e ninguém altera o próprio perfil.
 
 ## Usuários
 
-Pelo painel, em **Usuários** (só administradores):
+Pelo painel, em **Configurações → Usuários** (só administradores):
 
 - **Novo usuário**: gera uma senha provisória mostrada uma única vez. Entregue por um canal seguro; a pessoa troca no primeiro acesso.
 - **Redefinir senha**: gera outra senha provisória; a anterior deixa de valer.
@@ -43,8 +43,8 @@ O console é a saída quando ninguém consegue entrar no painel (por exemplo, o 
 
 1. **Negados** mostra o que foi bloqueado, agrupado por domínio. **Liberar** abre o cadastro já preenchido.
 2. Ou **Sites liberados → Incluir site**. Escolha o grupo e se os subdomínios entram (`.exemplo.com.br`).
-3. O site fica pendente até **Revisar e aplicar**. A aplicação testa a configuração antes de trocar; se o Squid recusar, volta a lista anterior e o histórico mostra o motivo.
-4. O resultado aparece em **Histórico**, com o commit correspondente no git de `/etc/squid`.
+3. O site fica pendente até **Revisar e aplicar**. A aplicação testa a configuração antes de trocar; se o Squid recusar, volta a lista anterior e a auditoria mostra o motivo.
+4. O resultado aparece em **Configurações → Auditoria**, com o commit correspondente no git de `/etc/squid`.
 
 Cuidados:
 

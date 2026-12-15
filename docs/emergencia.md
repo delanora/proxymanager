@@ -33,7 +33,7 @@ Com isso nenhum host fica liberado. O painel volta a gerar o arquivo na próxima
 
 ## Voltar uma versão anterior da lista
 
-Pelo painel: **Histórico → aplicação desejada → Restaurar esta versão no painel** e depois aplicar.
+Pelo painel: **Configurações → Auditoria → aplicação desejada → Restaurar esta versão no painel** e depois aplicar.
 
 Sem o painel:
 
@@ -71,7 +71,7 @@ journalctl -t proxymanager-aplicar -n 20 --no-pager
 ls -la /var/lib/proxymanager/aplicar/
 ```
 
-O pedido em `/var/lib/proxymanager/aplicar/pedido` é apagado ao fim de cada execução. Se ele ficou lá, rode `systemctl start proxymanager-aplicar.service` e confira o resultado no Histórico.
+O pedido em `/var/lib/proxymanager/aplicar/pedido` é apagado ao fim de cada execução. Se ele ficou lá, rode `systemctl start proxymanager-aplicar.service` e confira o resultado em Configurações → Auditoria.
 
 ## A importação dos logs parou
 
