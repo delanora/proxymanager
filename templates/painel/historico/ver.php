@@ -1,7 +1,7 @@
 <?php
 /** @var array<string, mixed> $a */
 /** @var string $nome */
-/** @var bool $podeEditar */
+/** @var bool $ehAdmin */
 /** @var string $csrf */
 $entram = json_decode((string) $a['adicionados'], true) ?: [];
 $saem = json_decode((string) $a['removidos'], true) ?: [];
@@ -48,7 +48,7 @@ $aviso = ['ok' => 'aviso-ok', 'erro' => 'aviso-erro', 'pendente' => 'aviso-aviso
     <pre class="mono"><?= e($a['conteudo']) ?></pre>
 </details>
 
-<?php if ($podeEditar && $a['status'] === 'ok'): ?>
+<?php if ($ehAdmin && $a['status'] === 'ok'): ?>
     <form method="post" action="/historico/<?= e((string) $a['id']) ?>/restaurar" class="restaurar">
         <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
         <button type="submit" class="botao-secundario"><?= icone('historico') ?><span>Restaurar esta versão no painel</span></button>

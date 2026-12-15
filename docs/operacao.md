@@ -12,7 +12,8 @@ Guia do dia a dia para o suporte. Instalação e deploy estão no [README](../RE
 
 | Perfil | Pode |
 |---|---|
-| Administrador | incluir e desativar sites e redes, aplicar no proxy, restaurar versões, marcar ruído, apelidar máquinas, cadastrar usuários |
+| Administrador | tudo: sites, hosts, redes, aplicar no proxy, restaurar versões, ruído, nomes de máquina, usuários e auditoria |
+| Gerente | incluir e alterar sites e hosts, aplicar essas listas, marcar ruído e dar nome a máquinas; não vê a auditoria, não cadastra usuários e só consulta as redes autorizadas |
 | Só consulta | ver tudo (início, listas, negados, logs, auditoria), sem alterar nada |
 
 O painel não deixa desativar nem rebaixar o último administrador ativo, e ninguém altera o próprio perfil.

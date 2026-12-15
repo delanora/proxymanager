@@ -15,7 +15,7 @@ final class HistoricoController extends PainelController
 {
     public function index(): Response
     {
-        if ($r = $this->guard()) {
+        if (($r = $this->guard()) || ($r = $this->exigirAuditoria())) {
             return $r;
         }
         if (Request::query('aba') === 'painel') {
@@ -39,7 +39,7 @@ final class HistoricoController extends PainelController
 
     public function ver(string $id): Response
     {
-        if ($r = $this->guard()) {
+        if (($r = $this->guard()) || ($r = $this->exigirAuditoria())) {
             return $r;
         }
         $id = self::id($id);
@@ -59,7 +59,7 @@ final class HistoricoController extends PainelController
     /** Carrega no painel o conteúdo de uma versão aplicada; o usuário revisa e aplica depois. */
     public function restaurar(string $id): Response
     {
-        if (($r = $this->guardPost()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guardPost()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $a = $this->app->historico()->aplicacao(self::id($id));

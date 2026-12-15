@@ -20,7 +20,7 @@ final class UsuariosController extends PainelController
 {
     public function index(): Response
     {
-        if (($r = $this->guard()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guard()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         return $this->render('painel/usuarios/lista', [
@@ -33,7 +33,7 @@ final class UsuariosController extends PainelController
 
     public function novo(): Response
     {
-        if (($r = $this->guard()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guard()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         return $this->form(['id' => null, 'nome' => '', 'email' => '', 'perfil' => 'leitura']);
@@ -41,7 +41,7 @@ final class UsuariosController extends PainelController
 
     public function criar(): Response
     {
-        if (($r = $this->guardPost()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guardPost()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $dados = ['id' => null, 'nome' => Request::post('nome'), 'email' => Request::post('email'), 'perfil' => Request::post('perfil')];
@@ -59,7 +59,7 @@ final class UsuariosController extends PainelController
 
     public function editar(string $id): Response
     {
-        if (($r = $this->guard()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guard()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $u = $this->app->usuarios()->find(self::id($id));
@@ -71,7 +71,7 @@ final class UsuariosController extends PainelController
 
     public function salvar(string $id): Response
     {
-        if (($r = $this->guardPost()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guardPost()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $repo = $this->app->usuarios();
@@ -145,7 +145,7 @@ final class UsuariosController extends PainelController
      */
     private function alvo(string $id, bool $permitirProprio = false): array|Response
     {
-        if (($r = $this->guardPost()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guardPost()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $u = $this->app->usuarios()->find(self::id($id));

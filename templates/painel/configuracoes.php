@@ -1,17 +1,21 @@
 <?php
 /** @var array<string, mixed> $usuario */
-/** @var bool $podeEditar */
+/** @var bool $ehAdmin */
+/** @var bool $podeVerAuditoria */
+use App\Painel\UsuarioRepository;
 $itens = [
     ['/conta/senha', 'senha', 'Trocar minha senha', 'Defina uma nova senha de acesso.'],
 ];
-if ($podeEditar) {
+if ($ehAdmin) {
     $itens[] = ['/usuarios', 'usuarios', 'Usuários', 'Quem acessa o painel, perfis e senhas.'];
 }
 $itens[] = ['/redes', 'redes', 'Redes autorizadas', 'Redes que podem usar o proxy.'];
-$itens[] = ['/historico', 'auditoria', 'Auditoria', 'Quem fez o quê, e quando.'];
+if ($podeVerAuditoria) {
+    $itens[] = ['/historico', 'auditoria', 'Auditoria', 'Quem fez o quê, e quando.'];
+}
 ?>
 <h1>Configurações</h1>
-<p class="suave resumo-lista">Conectado como <strong><?= e((string) $usuario['nome']) ?></strong> (<?= e((string) $usuario['email']) ?>) · <?= $podeEditar ? 'Administrador' : 'Só consulta' ?></p>
+<p class="suave resumo-lista">Conectado como <strong><?= e((string) $usuario['nome']) ?></strong> (<?= e((string) $usuario['email']) ?>) · <?= e(UsuarioRepository::ROTULOS[$usuario['perfil']] ?? (string) $usuario['perfil']) ?></p>
 
 <div class="cartoes-config">
     <?php foreach ($itens as [$href, $ic, $nome, $desc]): ?>

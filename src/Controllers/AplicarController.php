@@ -26,6 +26,9 @@ final class AplicarController extends PainelController
         if (!isset(self::NOMES[$lista])) {
             return Response::redirect('/');
         }
+        if ($lista === 'filtrados' && ($r = $this->exigirAdmin())) {
+            return $r;
+        }
         $desejadas = $this->desejadas($lista);
         $dif = $this->app->aplicador()->pendencias($lista, $desejadas);
 
@@ -60,6 +63,9 @@ final class AplicarController extends PainelController
         if (!isset(self::NOMES[$lista])) {
             return Response::redirect('/');
         }
+        if ($lista === 'filtrados' && ($r = $this->exigirAdmin())) {
+            return $r;
+        }
         $aplicador = $this->app->aplicador();
         $desejadas = $this->desejadas($lista);
         $dif = $aplicador->pendencias($lista, $desejadas);
@@ -91,7 +97,8 @@ final class AplicarController extends PainelController
             default => Session::flash('aviso', 'A aplicação ainda está em processamento. Atualize esta página em instantes.'),
         };
 
-        return Response::redirect("/historico/{$id}");
+        // Quem não vê a auditoria volta para a lista; o resultado fica no aviso
+        return Response::redirect($this->podeVerAuditoria() ? "/historico/{$id}" : '/' . self::TELAS[$lista]);
     }
 
     /** @return list<string> */

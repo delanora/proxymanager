@@ -34,7 +34,7 @@ final class RedesController extends PainelController
 
     public function nova(): Response
     {
-        if (($r = $this->guard()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guard()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         return $this->form(['id' => null, 'cidr' => '', 'descricao' => '']);
@@ -42,7 +42,7 @@ final class RedesController extends PainelController
 
     public function criar(): Response
     {
-        if (($r = $this->guardPost()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guardPost()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $dados = ['id' => null, 'cidr' => Request::post('cidr'), 'descricao' => Request::post('descricao')];
@@ -61,7 +61,7 @@ final class RedesController extends PainelController
 
     public function editar(string $id): Response
     {
-        if (($r = $this->guard()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guard()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $rede = $this->app->redes()->find(self::id($id));
@@ -73,7 +73,7 @@ final class RedesController extends PainelController
 
     public function salvar(string $id): Response
     {
-        if (($r = $this->guardPost()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guardPost()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         try {
@@ -86,7 +86,7 @@ final class RedesController extends PainelController
 
     public function ativo(string $id): Response
     {
-        if (($r = $this->guardPost()) || ($r = $this->exigirEdicao())) {
+        if (($r = $this->guardPost()) || ($r = $this->exigirAdmin())) {
             return $r;
         }
         $ativo = Request::post('ativo') === '1';

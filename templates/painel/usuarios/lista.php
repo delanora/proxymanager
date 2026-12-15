@@ -4,13 +4,13 @@
 /** @var string $csrf */
 use App\Painel\UsuarioRepository;
 
-$rotuloPerfil = ['admin' => 'Administrador', 'leitura' => 'Só consulta'];
+$rotuloPerfil = UsuarioRepository::ROTULOS;
 ?>
 <div class="titulo-acoes">
     <h1>Usuários</h1>
     <a class="botao" href="/usuarios/novo"><?= icone('mais') ?><span>Novo usuário</span></a>
 </div>
-<p class="suave resumo-lista"><strong>Administrador</strong> altera as listas, aplica no proxy e cadastra usuários. <strong>Só consulta</strong> vê tudo, mas não altera nada. Sempre sobra pelo menos um administrador ativo.</p>
+<p class="suave resumo-lista"><strong>Administrador</strong> faz tudo. <strong>Gerente</strong> cadastra sites, hosts e ruído e aplica no proxy, sem acesso a auditoria, usuários e redes autorizadas. <strong>Só consulta</strong> vê tudo, sem alterar nada. Sempre sobra pelo menos um administrador ativo.</p>
 
 <section class="painel">
     <div class="tabela-interna">

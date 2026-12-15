@@ -2,13 +2,13 @@
 /** @var list<array<string, mixed>> $redes */
 /** @var array{entram: list<string>, saem: list<string>}|null $pendencias */
 /** @var bool $andamento */
-/** @var bool $podeEditar */
+/** @var bool $ehAdmin */
 /** @var string $csrf */
 $qtdPend = $pendencias ? count($pendencias['entram']) + count($pendencias['saem']) : 0;
 ?>
 <div class="titulo-acoes">
     <h1>Redes autorizadas</h1>
-    <?php if ($podeEditar): ?>
+    <?php if ($ehAdmin): ?>
         <a class="botao" href="/redes/nova"><?= icone('mais') ?><span>Incluir rede</span></a>
     <?php endif; ?>
 </div>
@@ -20,7 +20,7 @@ $qtdPend = $pendencias ? count($pendencias['entram']) + count($pendencias['saem'
     <div class="aviso aviso-aviso faixa-pendencias" role="status">
         <?= icone('alerta') ?>
         <span><strong><?= e((string) $qtdPend) ?> mudança(s) ainda não aplicada(s).</strong> O proxy segue com a lista anterior até você aplicar.</span>
-        <?php if ($podeEditar): ?><a class="botao" href="/aplicar/filtrados">Revisar e aplicar</a><?php endif; ?>
+        <?php if ($ehAdmin): ?><a class="botao" href="/aplicar/filtrados">Revisar e aplicar</a><?php endif; ?>
     </div>
 <?php endif; ?>
 <?php if ($andamento): ?>
@@ -30,7 +30,7 @@ $qtdPend = $pendencias ? count($pendencias['entram']) + count($pendencias['saem'
 <section class="painel">
     <div class="tabela-interna">
         <table>
-            <thead><tr><th>Rede</th><th>Descrição</th><th>Situação</th><th>Atualizado</th><?php if ($podeEditar): ?><th></th><?php endif; ?></tr></thead>
+            <thead><tr><th>Rede</th><th>Descrição</th><th>Situação</th><th>Atualizado</th><?php if ($ehAdmin): ?><th></th><?php endif; ?></tr></thead>
             <tbody>
             <?php foreach ($redes as $r): ?>
                 <tr<?= (int) $r['ativo'] ? '' : ' class="linha-inativa"' ?>>
@@ -38,7 +38,7 @@ $qtdPend = $pendencias ? count($pendencias['entram']) + count($pendencias['saem'
                     <td class="quebra"><?= e($r['descricao'] ?? '') ?></td>
                     <td><?= (int) $r['ativo'] ? '<span class="pill pill-ok">Ativa</span>' : '<span class="pill">Desativada</span>' ?></td>
                     <td class="suave"><?= e(date('d/m/Y', strtotime((string) $r['atualizado_em']))) ?> · <?= e((string) $r['atualizado_por']) ?></td>
-                    <?php if ($podeEditar): ?>
+                    <?php if ($ehAdmin): ?>
                         <td class="acoes">
                             <a class="link" href="/redes/<?= e((string) $r['id']) ?>">Editar</a>
                             <form method="post" action="/redes/<?= e((string) $r['id']) ?>/ativo">

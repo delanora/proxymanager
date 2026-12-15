@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   runuser -u proxymanager -- php bin/console.php <comando>
  *
  *   migrate
- *   usuario:criar --email=... --nome="..." [--perfil=admin|leitura]
+ *   usuario:criar --email=... --nome="..." [--perfil=admin|gerente|leitura]
  *        Gera uma senha provisória (exibida uma única vez); a troca é exigida no primeiro acesso.
  *   usuario:listar
  *   usuario:redefinir-senha <email>     nova senha provisória, troca exigida no próximo acesso

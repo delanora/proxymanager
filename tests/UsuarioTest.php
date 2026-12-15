@@ -103,3 +103,16 @@ $t->test('usuário: nome e perfil validados', function (T $t): void {
         }
     }
 });
+
+$t->test('usuário: perfil gerente aceito e não conta como admin', function (T $t): void {
+    $repo = new UsuarioRepository(banco_de_teste());
+    $a = $repo->create('Chefe', 'chefe@exemplo.com', 'uma-senha-bem-longa', 'admin', false);
+    $g = $repo->create('Gerente', 'gerente@exemplo.com', 'uma-senha-bem-longa', 'gerente', false);
+    $t->eq('gerente', $repo->find($g)['perfil']);
+    $t->eq(1, $repo->adminsAtivos());
+    try {
+        $repo->setPerfil($a, 'gerente');
+        $t->true(false, 'rebaixou o único admin para gerente');
+    } catch (InvalidArgumentException) {
+    }
+});

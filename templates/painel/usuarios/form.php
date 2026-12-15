@@ -24,9 +24,10 @@ $novo = $dados['id'] === null;
     <label for="perfil">Perfil</label>
     <select id="perfil" name="perfil"<?= $proprio ? ' disabled' : '' ?>>
         <option value="leitura"<?= $dados['perfil'] === 'leitura' ? ' selected' : '' ?>>Só consulta</option>
+        <option value="gerente"<?= $dados['perfil'] === 'gerente' ? ' selected' : '' ?>>Gerente</option>
         <option value="admin"<?= $dados['perfil'] === 'admin' ? ' selected' : '' ?>>Administrador</option>
     </select>
-    <p class="ajuda"><?= $proprio ? 'Você não pode mudar o próprio perfil.' : 'Só consulta vê listas, negados, logs e auditoria, sem alterar nada.' ?></p>
+    <p class="ajuda"><?= $proprio ? 'Você não pode mudar o próprio perfil.' : 'Gerente: sites, hosts e ruído, sem auditoria, usuários e redes. Só consulta: vê tudo, sem alterar.' ?></p>
 
     <?php if ($novo): ?>
         <p class="ajuda">Ao salvar, o painel gera uma senha provisória e mostra uma única vez. A pessoa troca a senha no primeiro acesso.</p>

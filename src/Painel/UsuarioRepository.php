@@ -7,7 +7,8 @@ namespace App\Painel;
 use PDO;
 
 /**
- * Usuários do painel. Perfis: 'admin' (altera, aplica e cadastra usuários) e 'leitura' (só consulta).
+ * Usuários do painel. Perfis: 'admin' (tudo), 'gerente' (sites, hosts e ruído; sem auditoria, usuários
+ * nem redes autorizadas) e 'leitura' (só consulta).
  *
  * Regra de segurança: sempre sobra ao menos um admin ativo (não dá para desativar nem rebaixar o último).
  */
@@ -16,7 +17,8 @@ final class UsuarioRepository
     public const MAX_FALHAS = 5;
     public const BLOQUEIO_MINUTOS = 15;
     public const SENHA_MIN = 8;
-    public const PERFIS = ['admin', 'leitura'];
+    public const PERFIS = ['admin', 'gerente', 'leitura'];
+    public const ROTULOS = ['admin' => 'Administrador', 'gerente' => 'Gerente', 'leitura' => 'Só consulta'];
 
     public function __construct(private readonly PDO $pdo)
     {

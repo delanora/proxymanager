@@ -84,11 +84,31 @@ abstract class PainelController
         return null;
     }
 
-    /** Perfil 'leitura' só consulta. Use depois do guard()/guardPost(). */
+    /** Alterar sites, hosts, ruído e nomes: admin e gerente. Use depois do guard()/guardPost(). */
     protected function exigirEdicao(): ?Response
     {
-        if (($this->user['perfil'] ?? '') !== 'admin') {
+        if (!$this->podeEditar()) {
             Session::flash('erro', 'Seu perfil permite apenas consulta.');
+            return Response::redirect('/');
+        }
+        return null;
+    }
+
+    /** Usuários e redes autorizadas: só admin. */
+    protected function exigirAdmin(): ?Response
+    {
+        if (!$this->ehAdmin()) {
+            Session::flash('erro', 'Essa área é só para administradores.');
+            return Response::redirect('/');
+        }
+        return null;
+    }
+
+    /** Auditoria: admin e só consulta (o gerente não vê). */
+    protected function exigirAuditoria(): ?Response
+    {
+        if (!$this->podeVerAuditoria()) {
+            Session::flash('erro', 'Seu perfil não tem acesso à auditoria.');
             return Response::redirect('/');
         }
         return null;
@@ -96,7 +116,17 @@ abstract class PainelController
 
     protected function podeEditar(): bool
     {
+        return in_array($this->user['perfil'] ?? '', ['admin', 'gerente'], true);
+    }
+
+    protected function ehAdmin(): bool
+    {
         return ($this->user['perfil'] ?? '') === 'admin';
+    }
+
+    protected function podeVerAuditoria(): bool
+    {
+        return ($this->user['perfil'] ?? '') !== 'gerente';
     }
 
     protected function email(): string
@@ -118,6 +148,8 @@ abstract class PainelController
             'flash'   => Session::takeFlash(),
             'menu'    => $vars['menu'] ?? '',
             'podeEditar' => $this->podeEditar(),
+            'ehAdmin'    => $this->ehAdmin(),
+            'podeVerAuditoria' => $this->podeVerAuditoria(),
             'nomeProxy' => (string) $this->app->config->get('app.nome', 'Proxy'),
         ], 'painel/layout');
 
