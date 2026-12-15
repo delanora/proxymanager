@@ -11,6 +11,10 @@ $acoes = [
 ];
 ?>
 <h1>Auditoria</h1>
+<nav class="abas" aria-label="Tipo de registro">
+    <a class="ativa" href="/historico" aria-current="page">Listas do proxy</a>
+    <a href="/historico?aba=painel">Ações no painel</a>
+</nav>
 <form method="get" action="/historico" class="filtros">
     <label>Lista
         <select name="lista" data-enviar-ao-mudar>

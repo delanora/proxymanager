@@ -83,7 +83,7 @@ final class AuthController extends PainelController
     public function logout(): Response
     {
         if (Session::checkCsrf(Request::post('_csrf')) && is_int($id = Session::get('usuario_id'))) {
-            $this->app->auditoria()->log($id, null, 'logout', null, [], Request::ip());
+            $this->app->auditoria()->log($id, $this->app->usuarios()->find($id)['email'] ?? null, 'logout', null, [], Request::ip());
         }
         Session::destroy();
         return Response::redirect('/login');
