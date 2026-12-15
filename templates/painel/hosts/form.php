@@ -18,7 +18,7 @@ $novo = $dados['id'] === null;
     <p class="ajuda">Para host liberado, o IP precisa estar reservado no DHCP.</p>
 
     <label for="mac">MAC <span class="suave">(obrigatório para liberado)</span></label>
-    <input id="mac" name="mac" class="mono" value="<?= e((string) $dados['mac']) ?>" placeholder="00:11:22:33:44:55" autocomplete="off">
+    <input id="mac" name="mac" class="mono" value="<?= e((string) $dados['mac']) ?>" placeholder="00:11:22:33:44:55" autocomplete="off" spellcheck="false" maxlength="17" data-mascara-mac>
     <p class="ajuda">
         <?php if ($visto !== null): ?>
             Este IP está usando agora o MAC <span class="mono"><?= e($visto) ?></span><?= $visto !== strtolower((string) $dados['mac']) && (string) $dados['mac'] !== '' ? ', diferente do informado' : '' ?>.

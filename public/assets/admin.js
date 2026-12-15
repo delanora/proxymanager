@@ -39,6 +39,25 @@
         else window.addEventListener('resize', ajustar);
     });
 
+    // Máscara de MAC: só hexadecimais, em minúsculas, com ":" a cada 2 dígitos (aceita colar com "-", "." ou espaços).
+    // Mantém o cursor no mesmo dígito ao editar no meio. O servidor valida de novo.
+    document.querySelectorAll('[data-mascara-mac]').forEach(function (campo) {
+        var formatar = function () {
+            var antes = campo.value;
+            var pos = campo.selectionStart === null ? antes.length : campo.selectionStart;
+            var digitosAntes = antes.slice(0, pos).replace(/[^0-9a-f]/gi, '').length;
+            var hex = antes.replace(/[^0-9a-f]/gi, '').toLowerCase().slice(0, 12);
+            var novo = (hex.match(/.{1,2}/g) || []).join(':');
+            if (novo === antes) return;
+            campo.value = novo;
+            var p = digitosAntes + Math.max(0, Math.ceil(digitosAntes / 2) - 1);
+            if (digitosAntes > 0 && digitosAntes % 2 === 0 && digitosAntes < hex.length) p++;
+            if (document.activeElement === campo) campo.setSelectionRange(p, p);
+        };
+        campo.addEventListener('input', formatar);
+        formatar();
+    });
+
     // Botões com data-confirmar pedem confirmação antes de enviar o formulário
     document.querySelectorAll('[data-confirmar]').forEach(function (botao) {
         botao.addEventListener('click', function (ev) {
