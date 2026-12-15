@@ -56,7 +56,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 - [x] Esqueleto da aplicação reaproveitando a base do captive-portal (roteador, `View`, `Config`, `Session`, `admin.css`, ícones), SQLite com migrations, `/health` (banco + Squid)
 - [x] Processo de deploy (`bin/deploy.sh`): fast-forward, lint, testes, migrations como `proxymanager`, reload, `/health`. Desenvolvimento em `/root/proxymanager-dev`, produção em `/var/www/proxymanager`
 - [x] Repositório no GitHub (`delanora/proxymanager`): chave da VM cadastrada, primeiro push e produção puxando do GitHub (14/12/2026)
-- [ ] IP da VM vem por DHCP: confirmar reserva no roteador do cliente, senão o endereço do proxy configurado nas máquinas pode mudar **[confirmar]**
+- [x] IP da VM vem por DHCP, com reserva no roteador do cliente (confirmado pelo responsável em 15/12/2026)
 
 ## Fase 1: base do painel
 
@@ -123,7 +123,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 
 ## Fase 5: acabamento
 
-- [ ] Decidir sobre o SquidAnalyzer: manter como relatório complementar ou desativar se o painel cobrir o uso
+- [x] SquidAnalyzer desativado (15/12/2026, decisão do responsável): cron e geração na rotação do log removidos; relatórios antigos seguem em `/squidreport` (VPN + senha). Cópia dos arquivos originais em `/root/backup-squidanalyzer` na VM
 - [x] Perfis `admin` (altera, aplica e cadastra usuários) e `leitura` (vê tudo, não altera nada), com tela **Usuários** (só admin): criar, editar nome e perfil, redefinir senha, desbloquear, desativar (14/12/2026)
   - [x] senha provisória mostrada uma única vez, sem passar pela sessão; troca exigida no primeiro acesso
   - [x] nunca fica sem admin ativo; ninguém altera o próprio perfil nem se desativa; tudo na auditoria
