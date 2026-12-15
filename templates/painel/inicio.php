@@ -19,7 +19,6 @@ $pctNegadas = $uteis > 0 ? (int) round($totais['negadas'] * 100 / $uteis) : 0;
 ?>
 <div class="titulo-acoes">
     <h1>Início</h1>
-    <a class="botao-secundario" href="/squidreport/"><?= icone('auditoria') ?><span>Relatórios do SquidAnalyzer</span></a>
 </div>
 
 <?php if ($importacaoIdade === null || $importacaoIdade > 600): ?>
