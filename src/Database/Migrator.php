@@ -34,14 +34,29 @@ final class Migrator
             if (in_array($nome, $feitas, true)) {
                 continue;
             }
+            $sql = (string) file_get_contents($arquivo);
+            // "-- pm:sem-fk": recria tabela referenciada por outras (procedimento do SQLite: foreign_keys
+            // desligado fora da transação e foreign_key_check antes do commit)
+            $semFk = str_contains($sql, '-- pm:sem-fk');
+            $fkAntes = $semFk && (int) $this->pdo->query('PRAGMA foreign_keys')->fetchColumn() === 1;
+            if ($fkAntes) {
+                $this->pdo->exec('PRAGMA foreign_keys = OFF');
+            }
             $this->pdo->beginTransaction();
             try {
-                $this->pdo->exec((string) file_get_contents($arquivo));
+                $this->pdo->exec($sql);
+                if ($semFk && $this->pdo->query('PRAGMA foreign_key_check')->fetch() !== false) {
+                    throw new \RuntimeException('referências quebradas (foreign_key_check)');
+                }
                 $this->pdo->prepare('INSERT INTO schema_migrations (nome) VALUES (?)')->execute([$nome]);
                 $this->pdo->commit();
             } catch (\Throwable $e) {
                 $this->pdo->rollBack();
                 throw new \RuntimeException("Falha na migration {$nome}: {$e->getMessage()}", 0, $e);
+            } finally {
+                if ($fkAntes) {
+                    $this->pdo->exec('PRAGMA foreign_keys = ON');
+                }
             }
             $aplicadas[] = $nome;
         }

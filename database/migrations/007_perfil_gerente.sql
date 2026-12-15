@@ -1,6 +1,6 @@
 -- Perfil 'gerente': cadastra sites, hosts e ruído e aplica essas listas; não vê auditoria,
 -- não cadastra usuários e não altera redes autorizadas. SQLite não altera CHECK: recria a tabela
--- (o banco de produção não liga foreign_keys; as referências de auditoria.usuario_id seguem pelo nome).
+-- pm:sem-fk  (auditoria.usuario_id referencia usuarios; o Migrator confere as referências antes do commit)
 CREATE TABLE usuarios_nova (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     nome             TEXT    NOT NULL,
