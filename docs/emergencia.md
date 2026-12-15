@@ -19,6 +19,18 @@ git add liberados.txt && git commit -m 'emergência: libera .exemplo.com.br'
 - Não inclua `exemplo.com.br` se já existir `.exemplo.com.br` (ou o contrário): o Squid trava.
 - Quando o painel voltar, a tela de aplicar avisa que a entrada foi **incluída direto no arquivo, fora do painel**. Inclua-a no painel, ou ela sai na próxima aplicação.
 
+## Tirar um host liberado sem o painel
+
+```bash
+cd /etc/squid
+cp hosts-liberados.conf /root/hosts-liberados.conf.antes
+echo '# desativado em emergência' > hosts-liberados.conf
+squid -k parse && squid -k reconfigure
+git commit -am 'emergência: hosts liberados desativados'
+```
+
+Com isso nenhum host fica liberado. O painel volta a gerar o arquivo na próxima aplicação de hosts: antes disso, ajuste o cadastro em **Hosts**.
+
 ## Voltar uma versão anterior da lista
 
 Pelo painel: **Histórico → aplicação desejada → Restaurar esta versão no painel** e depois aplicar.

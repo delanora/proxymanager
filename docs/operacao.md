@@ -52,6 +52,21 @@ Cuidados:
 - Sufixos amplos (`.com.br`, `.gov.br`, um TLD inteiro) são recusados de propósito.
 - HTTPS aparece no log só com o domínio, nunca com a página.
 
+## Hosts
+
+Em **Hosts** você dá nome a uma máquina (aparece nos logs e nos negados) e escolhe o modo:
+
+- **Padrão**: segue as regras do proxy, como uma máquina não cadastrada.
+- **Liberado**: acessa qualquer site. Continua passando pelo proxy e aparecendo no log, e continua limitado às portas 80 e 443.
+
+Para um host liberado:
+
+1. Reserve o IP no DHCP do firewall.
+2. Cadastre IP e MAC. Abrindo o cadastro pelo IP (`/hosts/novo?ip=...`), o MAC visto na rede vem preenchido.
+3. **Revisar e aplicar**. O proxy só reconhece o host quando o IP **e** o MAC conferem.
+
+Se a placa de rede mudar de MAC (troca de placa, VM recriada, MAC aleatório do Windows), o host deixa de ser reconhecido e volta às regras padrão. A lista de hosts mostra em vermelho quando o MAC "na rede" não é o cadastrado.
+
 ## Ruído
 
 **Ignorar** em Negados marca um domínio como ruído (ex.: telemetria do Windows). Ele continua **bloqueado** e no log; só sai da tela de negados e dos indicadores. As regras ficam em **Negados → Ruído ignorado** e podem ser removidas.
@@ -62,7 +77,7 @@ Cuidados:
 - Detalhe guardado por 90 dias; resumo por hora, 400 dias.
 - **Logs** filtra por período, máquina, domínio e resultado, e exporta CSV.
 - **Ao vivo** lê direto do `access.log` (as últimas requisições, a cada 5 s).
-- Apelidos de máquina (ex.: "Recepção") valem enquanto o IP for o mesmo. Sem reserva de DHCP, o apelido pode passar a apontar para outra máquina.
+- O nome da máquina (ex.: "Recepção") vem do cadastro de hosts e vale enquanto o IP for o mesmo. Sem reserva de DHCP, o nome pode passar a apontar para outra máquina.
 
 ## Verificações rápidas
 
@@ -81,6 +96,8 @@ O `/health` responde 200 com o estado do banco, do Squid e da importação (`ok`
 |---|---|
 | `/etc/squid/liberados.txt` | sites liberados em uso (gerado pelo painel) |
 | `/etc/squid/filtrados.txt` | redes autorizadas em uso (gerado pelo painel) |
+| `/etc/squid/hosts-liberados.txt` | hosts liberados em uso, "IP MAC" (gerado pelo painel) |
+| `/etc/squid/hosts-liberados.conf` | regras do Squid geradas a partir do arquivo acima (incluído no `squid.conf`) |
 | `/etc/squid` (git) | histórico de todas as versões aplicadas |
 | `/var/lib/proxymanager/proxymanager.db` | banco do painel (listas, usuários, auditoria, logs importados) |
 | `/etc/proxymanager/config.php` | configuração do painel |

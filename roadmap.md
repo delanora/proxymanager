@@ -132,6 +132,18 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 - [x] Documentação em `docs/`: [operação](docs/operacao.md), [emergência](docs/emergencia.md) (incluir site e voltar versão pela linha de comando) e [restauração](docs/restauracao.md) (14/12/2026)
 - [ ] Teste de restauração do backup da VM: roteiro pronto em `docs/restauracao.md`; depende de acesso ao hypervisor **[confirmar: ferramenta, frequência e retenção do backup]**
 
+## Fase 6: hosts
+
+- [x] Tela **Hosts** (15/12/2026): nome, IP, MAC e modo **Padrão** (segue as regras) ou **Liberado** (acessa qualquer site; os acessos continuam no log)
+  - [x] host liberado exige IP e MAC juntos: o aplicador gera `/etc/squid/hosts-liberados.conf` com uma regra por host a partir de `hosts-liberados.txt` (o painel só envia dados)
+  - [x] regra entra no `squid.conf` depois do bloqueio de portas e antes da lista de sites (só 80/443 continua valendo)
+  - [x] substitui os apelidos de máquina; o nome dado na tela de logs vira um host padrão
+  - [x] mostra o MAC que cada IP está usando agora (tabela ARP da VM), preenche o MAC no cadastro e avisa quando difere do cadastrado
+  - [x] revisar e aplicar, histórico e restauração como nas outras listas; testado em produção com um host fictício (incluir e remover)
+- [x] IPs dos hosts liberados com reserva no DHCP do firewall (decisão do responsável, 15/12/2026)
+- [ ] Teste com uma máquina real em modo Liberado, depois que a rede obrigar o uso do proxy
+- [ ] Bloquear a saída direta para a internet no firewall do cliente (hoje, em teste, as máquinas ainda navegam sem o proxy) **[confirmar data]**
+
 ## Fora do escopo por ora
 
 - Inspeção de HTTPS (SSL bump): exigiria certificado instalado nas máquinas do cliente e traria risco jurídico e de quebra de bancos/certificado digital. O log seguirá mostrando só o domínio em HTTPS.

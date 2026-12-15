@@ -8,7 +8,7 @@ Tudo está na própria VM. O código também está no GitHub (`delanora/proxyman
 
 | Item | Onde | Se perder |
 |---|---|---|
-| Listas em uso e histórico | `/etc/squid` (com `.git`) | o proxy perde as regras |
+| Listas em uso e histórico | `/etc/squid` (com `.git`), inclusive `hosts-liberados.txt` e `.conf` | o proxy perde as regras |
 | Banco do painel | `/var/lib/proxymanager/proxymanager.db` (e `-wal`, `-shm`) | perde usuários, grupos, auditoria e logs importados |
 | Configuração do painel | `/etc/proxymanager/config.php` | refazer a partir de `config/config.example.php` |
 | Logs brutos | `/var/log/squid` | perde o histórico de acessos ainda não importado |
