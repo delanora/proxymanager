@@ -2,13 +2,13 @@
 /** @var array<string, mixed> $usuario */
 /** @var bool $podeEditar */
 $itens = [
-    ['/conta/senha', 'senha', 'Trocar minha senha', 'Defina uma nova senha para o seu acesso ao painel.'],
+    ['/conta/senha', 'senha', 'Trocar minha senha', 'Defina uma nova senha de acesso.'],
 ];
 if ($podeEditar) {
-    $itens[] = ['/usuarios', 'usuarios', 'Usuários', 'Cadastre quem acessa o painel, defina o perfil, redefina senhas e desbloqueie acessos.'];
+    $itens[] = ['/usuarios', 'usuarios', 'Usuários', 'Quem acessa o painel, perfis e senhas.'];
 }
-$itens[] = ['/redes', 'redes', 'Redes autorizadas', 'Redes e máquinas que podem usar o proxy.'];
-$itens[] = ['/historico', 'auditoria', 'Auditoria', 'Cada mudança feita no painel e cada aplicação no proxy, com quem fez e quando.'];
+$itens[] = ['/redes', 'redes', 'Redes autorizadas', 'Redes que podem usar o proxy.'];
+$itens[] = ['/historico', 'auditoria', 'Auditoria', 'Quem fez o quê, e quando.'];
 ?>
 <h1>Configurações</h1>
 <p class="suave resumo-lista">Conectado como <strong><?= e((string) $usuario['nome']) ?></strong> (<?= e((string) $usuario['email']) ?>) · <?= $podeEditar ? 'Administrador' : 'Só consulta' ?></p>
