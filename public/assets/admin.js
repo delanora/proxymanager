@@ -26,6 +26,19 @@
         sel.addEventListener('change', function () { if (sel.form) sel.form.submit(); });
     });
 
+    // Gráfico do início: o SVG estica com a largura; mantém o texto dos eixos no tamanho do resto da página
+    document.querySelectorAll('svg.grafico-horas').forEach(function (svg) {
+        var largura = svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal.width : 0;
+        if (!largura) return;
+        var ajustar = function () {
+            var escala = svg.getBoundingClientRect().width / largura;
+            if (escala > 0) svg.style.setProperty('--escala-grafico', String(Math.max(escala, 1)));
+        };
+        ajustar();
+        if (window.ResizeObserver) new ResizeObserver(ajustar).observe(svg);
+        else window.addEventListener('resize', ajustar);
+    });
+
     // Botões com data-confirmar pedem confirmação antes de enviar o formulário
     document.querySelectorAll('[data-confirmar]').forEach(function (botao) {
         botao.addEventListener('click', function (ev) {

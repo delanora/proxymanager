@@ -493,7 +493,8 @@ tr.linha-inativa td { color: var(--texto-3); }
 .grafico-horas { display: block; width: 100%; height: auto; }
 .grafico-horas .grade { stroke: var(--borda); stroke-width: 1; }
 .grafico-horas .grade-base { stroke: var(--borda-forte); }
-.grafico-horas .eixo { fill: var(--texto-3); font: 400 12px var(--fonte); }
+/* O SVG estica com a tela; --escala-grafico (admin.js) compensa para o texto ficar em 12px reais */
+.grafico-horas .eixo { fill: var(--texto-3); font: 400 12px var(--fonte); font-size: calc(12px / var(--escala-grafico, 1)); }
 .grafico-horas .alvo { fill: transparent; }
 .grafico-horas .barra-hora:hover .alvo { fill: var(--superficie-2); }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--texto-2); }

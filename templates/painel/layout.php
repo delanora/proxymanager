@@ -17,6 +17,7 @@ if (!empty($podeEditar)) {
     $itens['usuarios'] = ['/usuarios', 'Usuários'];
 }
 $tema = tema_painel();
+$assets = dirname(__DIR__, 2) . '/public/assets'; // ?v= muda a cada deploy que altera o arquivo
 $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' => 'senha'];
 ?>
 <!doctype html>
@@ -28,8 +29,8 @@ $iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' =>
     <meta name="color-scheme" content="<?= $tema === 'claro' ? 'light' : ($tema === 'escuro' ? 'dark' : 'light dark') ?>">
     <title><?= isset($titulo) ? e($titulo) . ' | ' : '' ?><?= e($nomeProxy ?? 'Proxy') ?> | Embracore</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <link rel="stylesheet" href="/assets/admin.css">
-    <script src="/assets/admin.js" defer></script>
+    <link rel="stylesheet" href="/assets/admin.css?v=<?= e((string) @filemtime($assets . '/admin.css')) ?>">
+    <script src="/assets/admin.js?v=<?= e((string) @filemtime($assets . '/admin.js')) ?>" defer></script>
 </head>
 <body class="<?= $usuario ? 'com-menu' : 'sem-menu' ?>">
 <?php if ($usuario): ?>
