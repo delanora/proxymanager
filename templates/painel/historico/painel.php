@@ -9,18 +9,26 @@
 use App\Painel\Auditoria;
 
 $url = static fn (array $extra = []): string => '/historico?' . http_build_query(array_filter($extra + $f + ['aba' => 'painel'], static fn ($v): bool => $v !== '' && $v !== null));
+$nomesListas = App\Controllers\AplicarController::NOMES;
+$situacoes = ['ok' => 'aplicada', 'erro' => 'recusada', 'pendente' => 'em andamento'];
 $motivos = ['senha' => 'senha errada', 'inativo' => 'usuário desativado', 'inexistente' => 'e-mail não cadastrado'];
 $chaves = ['perfil' => 'perfil', 'de' => 'de', 'para' => 'para', 'nome' => 'nome', 'modo' => 'modo', 'mac' => 'MAC', 'aplicacao' => 'aplicação',
     'status' => 'situação', 'entram' => 'entram', 'saem' => 'saem', 'apelido' => 'nome', 'motivo' => 'motivo', 'regra' => 'regra'];
-$detalhe = static function (array $r) use ($motivos, $chaves): string {
+$detalhe = static function (array $r) use ($motivos, $chaves, $situacoes): string {
     $d = json_decode((string) ($r['detalhes'] ?? ''), true);
     if (!is_array($d) || $d === []) {
         return '';
     }
     $partes = [];
     foreach ($d as $k => $v) {
+        if ($k === 'origem' || $k === 'usuario_id') {
+            continue;
+        }
         if ($k === 'motivo' && is_string($v) && isset($motivos[$v])) {
             $v = $motivos[$v];
+        }
+        if ($k === 'status' && is_string($v) && isset($situacoes[$v])) {
+            $v = $situacoes[$v];
         }
         $partes[] = ($chaves[$k] ?? $k) . ': ' . (is_scalar($v) || $v === null ? (string) ($v ?? '—') : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
@@ -66,19 +74,29 @@ $detalhe = static function (array $r) use ($motivos, $chaves): string {
 <section class="painel">
     <div class="tabela-interna">
         <table>
-            <thead><tr><th>Quando</th><th>Pessoa</th><th>Ação</th><th>Alvo</th><th>Detalhes</th><th>IP</th></tr></thead>
+            <thead><tr><th>Quando</th><th>Pessoa</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr></thead>
             <tbody>
-            <?php foreach ($registros as $r): $alerta = in_array($r['acao'], Auditoria::ALERTAS, true); ?>
+            <?php foreach ($registros as $r):
+                $alerta = in_array($r['acao'], Auditoria::ALERTAS, true);
+                $det = json_decode((string) ($r['detalhes'] ?? ''), true) ?: [];
+                $console = ($det['origem'] ?? '') === 'console';
+                $alvo = (string) ($r['alvo'] ?? '');
+                if (in_array($r['acao'], ['lista_aplicada', 'versao_restaurada'], true)) {
+                    $alvo = $nomesListas[$alvo] ?? $alvo;
+                }
+            ?>
                 <tr>
                     <td class="mono"><?= e(date('d/m/Y H:i:s', strtotime((string) $r['criado_em']))) ?></td>
-                    <td><?= e((string) ($r['pessoa'] ?? '—')) ?></td>
+                    <td>
+                        <?= $console ? '<span class="suave">Console do servidor</span>' : e((string) ($r['pessoa'] ?? '—')) ?>
+                        <?php if (!empty($r['ip'])): ?><br><span class="mono suave">IP <?= e((string) $r['ip']) ?></span><?php endif; ?>
+                    </td>
                     <td><?= $alerta ? '<span class="pill pill-erro">' . e(Auditoria::ROTULOS[$r['acao']] ?? $r['acao']) . '</span>' : e(Auditoria::ROTULOS[$r['acao']] ?? (string) $r['acao']) ?></td>
-                    <td class="mono quebra"><?= e((string) ($r['alvo'] ?? '')) ?></td>
+                    <td class="mono quebra"><?= e($alvo) ?></td>
                     <td class="quebra suave"><?= e($detalhe($r)) ?></td>
-                    <td class="mono suave"><?= e((string) ($r['ip'] ?? '')) ?></td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$registros): ?><tr><td colspan="6" class="vazio">Nenhum registro no período.</td></tr><?php endif; ?>
+            <?php if (!$registros): ?><tr><td colspan="5" class="vazio">Nenhum registro no período.</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>
