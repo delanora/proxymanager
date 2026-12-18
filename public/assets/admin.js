@@ -135,3 +135,23 @@
     atualizar();
     setInterval(atualizar, 5000);
 })();
+
+// Painel de filtros (details/summary): fecha ao clicar fora ou com Esc; "De/Até" só no período Personalizado.
+(function () {
+    document.querySelectorAll('[data-popover]').forEach(function (d) {
+        document.addEventListener('click', function (ev) {
+            if (d.open && !d.contains(ev.target)) d.open = false;
+        });
+        d.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); }
+        });
+    });
+    document.querySelectorAll('[data-periodo]').forEach(function (sel) {
+        var datas = sel.form.querySelectorAll('[data-so-personalizado]');
+        var atualizar = function () {
+            datas.forEach(function (el) { el.hidden = sel.value !== 'personalizado'; });
+        };
+        sel.addEventListener('change', atualizar);
+        atualizar();
+    });
+})();

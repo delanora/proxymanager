@@ -19,55 +19,57 @@ $url = static fn (array $extra = []): string => '/logs?' . http_build_query(arra
 $pct = $resumo['requisicoes'] > 0 ? (int) round($resumo['negadas'] * 100 / $resumo['requisicoes']) : 0;
 $aqui = $url(['pagina' => $pagina > 1 ? (string) $pagina : '']);
 $ipNoSeletor = $f['ip'] === '' || in_array($f['ip'], array_column($seletor, 'ip'), true);
+$personalizado = $f['periodo'] === 'personalizado';
+$ativos = (int) ($f['periodo'] !== 'hoje') + (int) ($f['ip'] !== '') + (int) ($f['resultado'] !== '') + (int) ($f['dominio'] !== '');
 ?>
 <div class="titulo-acoes">
     <h1>Logs<?php if ($f['ip'] !== ''): ?> <span class="suave">· <?= e($f['ip']) ?><?= $apelido ? ' (' . e($apelido) . ')' : '' ?></span><?php endif; ?></h1>
     <div class="botoes-titulo">
+        <details class="filtro-popover" data-popover>
+            <summary class="botao-secundario"><?= icone('filtro', 16) ?><span>Filtros</span><?php if ($ativos > 0): ?><span class="contador-filtros" aria-label="<?= e((string) $ativos) ?> filtro(s) ativo(s)"><?= e((string) $ativos) ?></span><?php endif; ?></summary>
+            <form method="get" action="/logs" class="painel-filtros" aria-label="Filtros dos logs">
+                <div class="painel-filtros-campos">
+                    <label class="largo">Período
+                        <select name="periodo" data-periodo>
+                            <?php foreach (App\Logs\Periodo::OPCOES as $k => $rot): ?>
+                                <option value="<?= e($k) ?>"<?= $f['periodo'] === $k ? ' selected' : '' ?>><?= e($rot) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label data-so-personalizado>De <input type="date" name="de" value="<?= e($f['de'] !== '' ? $f['de'] : $periodo->de) ?>"></label>
+                    <label data-so-personalizado>Até <input type="date" name="ate" value="<?= e($f['ate'] !== '' ? $f['ate'] : $periodo->ate) ?>"></label>
+                    <label class="largo">Máquina
+                        <select name="ip">
+                            <option value="">Todas</option>
+                            <?php foreach ($seletor as $m): ?>
+                                <option value="<?= e($m['ip']) ?>"<?= $f['ip'] === $m['ip'] ? ' selected' : '' ?>><?= e($m['ip']) ?><?= $m['apelido'] ? ' · ' . e($m['apelido']) : '' ?></option>
+                            <?php endforeach; ?>
+                            <?php if (!$ipNoSeletor): ?><option value="<?= e($f['ip']) ?>" selected><?= e($f['ip']) ?> (sem acessos no período)</option><?php endif; ?>
+                        </select>
+                    </label>
+                    <label class="largo">Resultado
+                        <select name="resultado">
+                            <?php foreach (App\Logs\Consulta::RESULTADOS as $k => $rot): ?>
+                                <option value="<?= e($k) ?>"<?= $f['resultado'] === $k ? ' selected' : '' ?>><?= e($rot) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label class="largo">Domínio
+                        <input type="search" name="dominio" value="<?= e($f['dominio']) ?>" placeholder="ex.: google">
+                    </label>
+                </div>
+                <p class="ajuda">O detalhe fica guardado por <?= e((string) $retencao) ?> dias.<?php if ($importacao): ?> Última importação <?= e(ha_quanto(max(0, time() - (int) $importacao['executado_em']))) ?>.<?php endif; ?></p>
+                <div class="painel-filtros-botoes">
+                    <a class="botao-fantasma" href="/logs">Limpar</a>
+                    <button type="submit" class="botao">Aplicar</button>
+                </div>
+            </form>
+        </details>
         <a class="botao-fantasma" href="/logs/ao-vivo<?= $f['ip'] !== '' ? '?ip=' . e(urlencode($f['ip'])) : '' ?>"><?= icone('atividade', 16) ?><span>Ao vivo</span></a>
         <a class="botao-secundario" href="/logs/exportar?<?= e(http_build_query($query)) ?>"><?= icone('download', 16) ?><span>Exportar CSV</span></a>
     </div>
 </div>
 
-<form method="get" action="/logs" class="filtros filtros-grade">
-    <div class="filtros-campos">
-        <label>Período
-            <select name="periodo">
-                <?php foreach (App\Logs\Periodo::OPCOES as $k => $rot): ?>
-                    <option value="<?= e($k) ?>"<?= $f['periodo'] === $k ? ' selected' : '' ?>><?= e($rot) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <label>De <input type="date" name="de" value="<?= e($f['de'] !== '' ? $f['de'] : $periodo->de) ?>"></label>
-        <label>Até <input type="date" name="ate" value="<?= e($f['ate'] !== '' ? $f['ate'] : $periodo->ate) ?>"></label>
-        <label>Máquina
-            <select name="ip">
-                <option value="">Todas</option>
-                <?php foreach ($seletor as $m): ?>
-                    <option value="<?= e($m['ip']) ?>"<?= $f['ip'] === $m['ip'] ? ' selected' : '' ?>><?= e($m['ip']) ?><?= $m['apelido'] ? ' · ' . e($m['apelido']) : '' ?></option>
-                <?php endforeach; ?>
-                <?php if (!$ipNoSeletor): ?><option value="<?= e($f['ip']) ?>" selected><?= e($f['ip']) ?> (sem acessos no período)</option><?php endif; ?>
-            </select>
-        </label>
-        <label>Resultado
-            <select name="resultado">
-                <?php foreach (App\Logs\Consulta::RESULTADOS as $k => $rot): ?>
-                    <option value="<?= e($k) ?>"<?= $f['resultado'] === $k ? ' selected' : '' ?>><?= e($rot) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-    </div>
-    <div class="filtros-linha">
-        <label class="filtros-busca"><span class="sr">Domínio</span>
-            <span class="campo-com-icone"><?= icone('busca', 16) ?><input type="search" name="dominio" value="<?= e($f['dominio']) ?>" placeholder="Filtrar por domínio (ex.: google)"></span>
-        </label>
-        <div class="filtros-acoes">
-            <button type="submit" class="botao">Filtrar</button>
-            <a class="botao-fantasma" href="/logs">Limpar</a>
-        </div>
-    </div>
-    <p class="ajuda">"De" e "Até" valem com o período Personalizado. O detalhe fica guardado por <?= e((string) $retencao) ?> dias.
-        <?php if ($importacao): ?>Última importação <?= e(ha_quanto(max(0, time() - (int) $importacao['executado_em']))) ?>.<?php endif; ?></p>
-</form>
 
 <?php if ($f['ip'] !== '' && $podeEditar): ?>
     <form method="post" action="/maquinas/apelido" class="painel apelido-maquina">
@@ -83,7 +85,18 @@ $ipNoSeletor = $f['ip'] === '' || in_array($f['ip'], array_column($seletor, 'ip'
     </form>
 <?php endif; ?>
 
-<p class="suave resumo-lista"><?= e($periodo->descricao()) ?></p>
+<div class="resumo-lista filtros-ativos">
+    <span class="suave"><?= e($periodo->descricao()) ?></span>
+    <?php
+    $chips = [];
+    if ($f['ip'] !== '') { $chips[] = ['Máquina: ' . $f['ip'] . ($apelido ? ' (' . $apelido . ')' : ''), ['ip' => '']]; }
+    if ($f['resultado'] !== '') { $chips[] = [App\Logs\Consulta::RESULTADOS[$f['resultado']] ?? $f['resultado'], ['resultado' => '']]; }
+    if ($f['dominio'] !== '') { $chips[] = ['Domínio: ' . $f['dominio'], ['dominio' => '']]; }
+    foreach ($chips as [$rotulo, $tirar]): ?>
+        <a class="chip-filtro" href="<?= e($url($tirar + ['pagina' => ''])) ?>" title="Remover este filtro"><span><?= e($rotulo) ?></span><?= icone('fechar', 14) ?></a>
+    <?php endforeach; ?>
+    <?php if ($ativos > 0): ?><a class="link" href="/logs">Limpar filtros</a><?php endif; ?>
+</div>
 <div class="indicadores">
     <div class="indicador"><span class="indicador-icone"><?= icone('atividade', 20) ?></span><span class="valor"><?= e(numero($resumo['requisicoes'])) ?></span><span class="rotulo">Requisições</span></div>
     <div class="indicador<?= $pct >= 50 ? ' indicador-alerta' : '' ?>"><span class="indicador-icone"><?= icone('negados', 20) ?></span><span class="valor"><?= e((string) $pct) ?>%</span><span class="rotulo">Negadas (<?= e(numero($resumo['negadas'])) ?>)</span></div>
