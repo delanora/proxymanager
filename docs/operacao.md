@@ -4,7 +4,7 @@ Guia do dia a dia para o suporte. Instalação e deploy estão no [README](../RE
 
 ## Acesso
 
-- Painel: `http://172.16.130.87/` (só pela VPN Embracore, 172.16.128.0/17). Sem HTTPS, por decisão do responsável.
+- Painel: `http://172.16.130.87/` pela VPN Embracore (172.16.128.0/17) ou `http://192.168.5.140/` pela rede do cliente (192.168.5.0/24, liberado em 18/12/2026). Sem HTTPS, por decisão do responsável: na rede do cliente, login e senha trafegam sem criptografia.
 - SSH: `ssh vhm-proxy` (porta 4502), liberado pela VPN e pela rede do cliente 192.168.5.0/24.
 - SquidAnalyzer: desativado em 15/12/2026. Os relatórios gerados até essa data seguem em `http://172.16.130.87/squidreport/` (VPN e usuário/senha do Apache). Para reativar, volte os arquivos de `/root/backup-squidanalyzer` para `/etc/cron.d/squidanalyzer` e `/etc/logrotate.d/squid`.
 

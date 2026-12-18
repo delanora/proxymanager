@@ -37,6 +37,6 @@ return [
 
     'painel' => [
         // Redes que podem acessar o painel (o Apache também restringe)
-        'allowed_networks' => ['172.16.128.0/17', '127.0.0.1/32'],
+        'allowed_networks' => ['172.16.128.0/17', '192.168.5.0/24', '127.0.0.1/32'],
     ],
 ];

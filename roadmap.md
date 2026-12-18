@@ -36,7 +36,7 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação ou
 | Banco | **SQLite** local (`/var/lib/proxy-painel/painel.db`) | Volume pequeno, uma VM só, sem serviço extra consumindo RAM |
 | Fonte da verdade da lista | **O banco**; `liberados.txt` passa a ser gerado | Permite guardar grupo, observação, quem incluiu e quando, além do histórico |
 | Aplicar mudanças | Utilitário root único (`/usr/local/sbin/proxy-aplicar`) chamado via `sudo` restrito | O PHP nunca roda como root nem escreve em `/etc/squid` |
-| Acesso ao painel | Só pela VPN (`172.16.128.0/17`), login próprio do painel | Mesmo critério já usado no `/squidreport` |
+| Acesso ao painel | VPN (`172.16.128.0/17`) e rede do cliente (`192.168.5.0/24`, desde 18/12/2026), login próprio do painel | Pedido do responsável; sem HTTPS, login trafega aberto na LAN |
 | Visual | `docs/design.md` do captive-portal: tokens de cor, Inter, barra lateral de 240px, temas Claro/Escuro/Sistema (cookie `pm_tema`), ícones `icone()` | Pedido do usuário; reaproveitar `admin.css`, `admin.js` e `helpers.php` |
 | Logs | Importador incremental para o SQLite (timer a cada 1 min), sem alterar o formato do log | Manter o formato `squid` não quebra o SquidAnalyzer |
 | SquidAnalyzer | Manter durante as fases 1 a 4; decidir na fase 5 | Evita ficar sem relatório enquanto o painel amadurece |
